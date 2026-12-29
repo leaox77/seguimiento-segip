@@ -1,118 +1,135 @@
-import { useState, useMemo } from 'react';
-import { useApp, useAccion } from '../hooks.jsx';
-import { guardarPersona, trasladar, guardarPuesto, crearPuesto, borrarPuesto } from '../lib/servicios.js';
-import { ROLES, DEPTOS } from '../lib/catalogo.js';
-import { puede, puedeEnDep } from '../lib/permisos.js';
-import { hoy } from '../lib/util.js';
-import { Encabezado, Chip, Tabla, Tabs, Modal, Aviso, Confirmar, nombreDep, COL } from '../ui.jsx';
-import { Historial, Traslado, SubirMemo } from './personalComun.jsx';
+import { useState } from 'react';
+import { PUESTOS, ORDEN_PUESTO, ACCESOS, puestosAsignables, quienTrabajo, nuevaAsignacion, cerrarAsignacion, asignacionesDe, asignacionesVigentes, oficina, oficinas, nombreDe, hoy, sumarDias, st, puede, persona } from '../operaciones/store';
+import { DEPTOS } from '../operaciones/catalogo';
+import Memorandos from '../operaciones/memorandos';
+import { useOps, useActor, conActor, Modal, Tabs, Chip, COL, Desplegable, Tabla, Mensaje, useMensaje, Encabezado, FiltroAmbito, useFiltro, ambitoDe } from '../operaciones/ui';
 
-const COLOR_ROL = { nacional: COL.azul, departamental: COL.naranja, oficina: COL.verde, operador: COL.morado, consulta: COL.gris };
+const colorNivel2 = { Nacional: COL.azul, Exterior: COL.morado, Departamental: COL.naranja, Oficina: COL.verde };
+const colorPuesto = new Proxy({ comision_brigada: COL.naranja }, { get: (o, k) => o[k] || (ACCESOS[k] ? colorNivel2[ACCESOS[k].nivel] : COL.gris) });
+const nombrePuesto = (p) => PUESTOS[p] || (p === 'comision_brigada' ? 'Comision a brigada' : p);
 
-export default function Personal() {
-  const { base, sesion } = useApp();
-  const [tab, setTab] = useState('personal');
-  const [q, setQ] = useState(''); const [pf, setPf] = useState(''); const [df, setDf] = useState('');
-  const [sel, setSel] = useState(null); const [nuevo, setNuevo] = useState(false);
-  const ofi = useMemo(() => new Map(base.oficinas.map((o) => [o.id, o])), [base]);
-  const pst = useMemo(() => new Map(base.puestos.map((p) => [p.codigo, p])), [base]);
-  const per = useMemo(() => new Map(base.personas.map((p) => [p.id, p])), [base]);
-  const vigentes = base.asignaciones.filter((a) => a.vigente && per.get(a.persona_id));
-  const filas = vigentes.filter((a) => (!pf || a.puesto === pf) && (!df || a.dep === df) && (!q || per.get(a.persona_id).nombre.includes(q.toUpperCase()) || (per.get(a.persona_id).ci || '').includes(q)))
-    .filter((a) => sesion.rol !== 'departamental' || !a.dep || a.dep === sesion.dep || a.puesto === 'dno');
-  const permiso = puede(sesion, 'personal.editar');
+function Estructura({ pf }) {
+  const vig = asignacionesVigentes();
+  const deps = Object.keys(DEPTOS).filter((d) => pf.nacional || pf.oficinaIds.some((id) => oficina(id).dep === d));
+  const nac = ORDEN_PUESTO.filter((p) => ACCESOS[p].nivel === 'Nacional' || ACCESOS[p].nivel === 'Exterior').map((p) => [p, vig.filter((a) => a.puesto === p)]).filter(([, l]) => l.length);
+  return (
+    <>
+      <p className="ops-mut">Estructura segun el MOF: direccion nacional, responsable de operaciones, supervisores, responsable o encargado de oficina y personal de la oficina. Cada puesto tiene fecha de inicio y de fin.</p>
+      {pf.nacional && <Desplegable titulo="Nivel nacional" resumen={nac.length + ' puestos'}>{nac.map(([p, l]) => <p key={p}><b>{PUESTOS[p]}:</b> {l.map((a) => nombreDe(a.personaId)).join(', ')}</p>)}</Desplegable>}
+      {deps.map((d) => {
+        const ofs = oficinas().filter((o) => o.dep === d);
+        const de = (p) => vig.filter((a) => a.puesto === p && a.dep === d);
+        return (
+          <Desplegable key={d} titulo={DEPTOS[d]} resumen={ofs.length + ' oficinas - ' + vig.filter((a) => a.puesto === 'operador' && a.dep === d).length + ' operadores'} inicial={deps.length === 1}>
+            {d !== 'EXT' && <p><b>Director(es) departamental(es):</b> {de('director').map((a) => nombreDe(a.personaId)).join(', ') || '-'}</p>}
+            {d !== 'EXT' && <p><b>Responsable de operaciones:</b> {de('resp_operaciones').map((a) => { const doble = vig.find((x) => x.personaId === a.personaId && x.puesto === 'resp_oficina'); return nombreDe(a.personaId) + (doble ? ' (doble cargo: tambien encargado de ' + oficina(doble.oficinaId).nombre + ')' : ''); }).join(', ') || '-'}</p>}
+            {de('supervisor').map((a) => <p key={a.id}><b>Supervisor:</b> {nombreDe(a.personaId)} <span className="ops-mut">supervisa {(a.oficinas || []).length} oficinas: {(a.oficinas || []).map((id) => oficina(id).nombre).join(', ')}</span></p>)}
+            <Tabla por={40} filas={ofs} cols={[
+              ['Oficina', (o) => o.nombre],
+              ['Responsable / encargado', (o) => vig.filter((a) => a.puesto === 'resp_oficina' && a.oficinaId === o.id).map((a) => nombreDe(a.personaId) + ' (desde ' + a.desde + ')').join(', ') || <Chip t="sin encargado" c={COL.rojo} />],
+              ['Operadores hoy', (o) => { const ops = vig.filter((a) => a.puesto === 'operador' && a.oficinaId === o.id); const com = vig.filter((a) => a.puesto === 'comision_brigada' && a.oficinaId === o.id); return <>{ops.length}{com.length > 0 && <Chip t={com.length + ' en brigada'} c={COL.naranja} />}<div className="ops-mut">{ops.map((a) => nombreDe(a.personaId)).join(', ')}</div></>; }],
+            ]} />
+          </Desplegable>
+        );
+      })}
+    </>
+  );
+}
 
+function QuienTrabajo({ pf }) {
+  const [f, set] = useFiltro({ desde: sumarDias(hoy(), -30), hasta: hoy(), puesto: '', q: '' });
+  const amb = ambitoDe(pf, f);
+  const filas = quienTrabajo({ ...amb, puesto: f.puesto }).filter((a) => !f.q || a.persona.nombre.toLowerCase().includes(f.q.toLowerCase()));
+  return (
+    <>
+      <FiltroAmbito f={f} set={set} oficinas={oficinas().filter((o) => !amb.ids || amb.ids.includes(o.id))}>
+        <label>Puesto<select value={f.puesto} onChange={(e) => set('puesto', e.target.value)}><option value="">Todos</option>{[...ORDEN_PUESTO, 'comision_brigada'].map((p) => <option key={p} value={p}>{nombrePuesto(p)}</option>)}</select></label>
+        <label>Persona<input placeholder="Buscar nombre" value={f.q} onChange={(e) => set('q', e.target.value)} /></label>
+      </FiltroAmbito>
+      <p className="ops-mut">{filas.length} periodos de trabajo entre {f.desde} y {f.hasta}.</p>
+      <Tabla por={25} filas={filas} clave={(a) => a.id} cols={[
+        ['Persona', (a) => a.persona.nombre],
+        ['Puesto', (a) => <Chip t={nombrePuesto(a.puesto)} c={colorPuesto[a.puesto]} />],
+        ['Oficina', (a) => <>{a.oficina.nombre}<div className="ops-mut">{a.oficina.pais === 'Bolivia' ? DEPTOS[a.oficina.dep] : a.oficina.pais}</div></>],
+        ['Desde', (a) => a.desde], ['Hasta', (a) => a.hasta || <span className="ops-mut">vigente</span>],
+        ['Nota', (a) => a.brigada ? 'Brigada: ' + a.brigada.nombre : a.motivo || (a.dobleCargo ? 'Doble cargo' : '')],
+      ]} />
+    </>
+  );
+}
+
+function Gestionar({ pf }) {
+  const vacio = { personaId: '', nombre: '', ci: '', genero: '', puesto: 'operador', dep: pf.dep || '', oficinaId: '', desde: hoy(), hasta: '', oficinasSup: [] };
+  const [f, setF] = useState(vacio);
+  const [alta, setAlta] = useState(false);
+  const [m, avisar] = useMensaje();
+  const [q, setQ] = useState('');
+  const [verId, setVerId] = useState('');
+  const [cerrar, setCerrar] = useState(null);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const ofsPermitidas = oficinas().filter((o) => pf.nacional || pf.oficinaIds.includes(o.id));
+  const deps = [...new Set(ofsPermitidas.map((o) => o.dep))];
+  const nivel = (ACCESOS[f.puesto] || {}).nivel;
+  const buscar = (txt) => (txt.length >= 2 ? st().personas.filter((p) => p.nombre.toLowerCase().includes(txt.toLowerCase()) || p.ci.includes(txt)).slice(0, 8) : []);
+  const [qAlta, setQAlta] = useState('');
+  const sel = f.personaId ? persona(f.personaId) : null;
+  const ver = verId ? persona(verId) : null;
+  const abrirAlta = () => { setF({ ...vacio, personaId: verId || '' }); setQAlta(''); setAlta(true); };
+  return (
+    <>
+      <div className="ops-card">
+        <b>Altas, traslados y cierres de puesto</b>
+        <p className="ops-mut">Busca a una persona para ver todo su historial, o registra una nueva asignacion.</p>
+        <div className="ops-form">
+          <label className="ancho">Buscar persona<input placeholder="Nombre o CI" value={ver ? ver.nombre : q} onChange={(e) => { setQ(e.target.value); setVerId(''); }} /></label>
+          {!ver && buscar(q).length > 0 && <div className="ancho">{buscar(q).map((p) => <button key={p.id} className="btn sec chico" style={{ margin: 2 }} onClick={() => setVerId(p.id)}>{p.nombre} - {p.ci}</button>)}</div>}
+        </div>
+        <button className="btn" onClick={abrirAlta}>Nueva asignacion</button>
+        <Mensaje m={m} />
+      </div>
+      {ver && <div className="ops-card">
+        <b>Historial de {ver.nombre}</b>
+        <Tabla filas={asignacionesDe(ver.id)} clave={(a) => a.id} cols={[['Puesto', (a) => <Chip t={nombrePuesto(a.puesto)} c={colorPuesto[a.puesto]} />], ['Lugar', (a) => a.oficinaId ? oficina(a.oficinaId).nombre : DEPTOS[a.dep] || 'Nacional'], ['Desde', (a) => a.desde], ['Hasta', (a) => a.hasta || 'vigente'],
+          ['', (a) => a.hasta ? '-' : <button className="btn chico sec" onClick={() => setCerrar({ id: a.id, fecha: hoy(), puesto: nombrePuesto(a.puesto) })}>Cerrar puesto</button>]]} />
+      </div>}
+      {ver && <Memorandos key={ver.id} personaId={ver.id} edita />}
+      <Modal abierto={alta} titulo="Nueva asignacion" onCerrar={() => setAlta(false)} pie={<><button className="btn sec" onClick={() => setAlta(false)}>Cancelar</button><button className="btn" onClick={() => { const e = nuevaAsignacion(f); avisar(e, 'Asignacion registrada'); if (!e) { setAlta(false); if (f.personaId) setVerId(f.personaId); } else setQAlta(qAlta); }}>Guardar asignacion</button></>}>
+        <div className="ops-form">
+          <label className="ancho">Persona existente<input placeholder="Buscar por nombre o CI" value={sel ? sel.nombre : qAlta} onChange={(e) => { setQAlta(e.target.value); setF({ ...f, personaId: '' }); }} /></label>
+          {!sel && buscar(qAlta).length > 0 && <div className="ancho">{buscar(qAlta).map((p) => <button key={p.id} className="btn sec chico" style={{ margin: 2 }} onClick={() => setF({ ...f, personaId: p.id })}>{p.nombre} - {p.ci}</button>)}</div>}
+          {!sel && <><label>O nombre de persona nueva<input value={f.nombre} onChange={set('nombre')} /></label><label>CI<input value={f.ci} onChange={set('ci')} /></label><label>Genero<select value={f.genero} onChange={set('genero')}><option value="">-</option><option value="F">Femenino</option><option value="M">Masculino</option></select></label></>}
+          <label>Puesto<select value={f.puesto} onChange={set('puesto')}>{puestosAsignables(pf).map((p) => <option key={p} value={p}>{PUESTOS[p]}</option>)}</select></label>
+          {nivel === 'Departamental' || nivel === 'Oficina' ? <label>Departamento<select value={f.dep} onChange={(e) => setF({ ...f, dep: e.target.value, oficinaId: '' })}><option value="">Elige</option>{deps.filter((d) => d !== 'EXT' || nivel === 'Oficina').map((d) => <option key={d} value={d}>{DEPTOS[d]}</option>)}</select></label> : null}
+          {nivel === 'Oficina' && <label>Oficina<select value={f.oficinaId} onChange={set('oficinaId')}><option value="">Elige</option>{ofsPermitidas.filter((o) => o.dep === f.dep).map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}</select></label>}
+          {f.puesto === 'supervisor' && <label className="ancho">Oficinas que supervisa<select multiple size={6} value={f.oficinasSup.map(String)} onChange={(e) => setF({ ...f, oficinasSup: [...e.target.selectedOptions].map((o) => o.value) })}>{ofsPermitidas.filter((o) => o.dep === f.dep).map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}</select></label>}
+          <label>Desde<input type="date" value={f.desde} onChange={set('desde')} /></label>
+          <label>Hasta (vacio = vigente)<input type="date" value={f.hasta} onChange={set('hasta')} /></label>
+        </div>
+        <p className="ops-mut">Para un traslado: cierra el puesto actual con fecha fin y crea la nueva asignacion en la otra oficina. Asi el historico sabe quien trabajo donde cada dia.</p>
+        <Mensaje m={m} />
+      </Modal>
+      <Modal abierto={!!cerrar} titulo="Cerrar puesto" onCerrar={() => setCerrar(null)} ancho={420} pie={<><button className="btn sec" onClick={() => setCerrar(null)}>Cancelar</button><button className="btn peligro" onClick={() => { const e = cerrarAsignacion(cerrar.id, cerrar.fecha); avisar(e, 'Asignacion cerrada'); if (!e) setCerrar(null); }}>Cerrar puesto</button></>}>
+        {cerrar && <div className="ops-form"><p className="ancho">El puesto de <b>{cerrar.puesto}</b> termina en la fecha que indiques; el historico se conserva.</p><label>Ultimo dia en el puesto<input type="date" value={cerrar.fecha} onChange={(e) => setCerrar({ ...cerrar, fecha: e.target.value })} /></label></div>}
+        <Mensaje m={m} />
+      </Modal>
+    </>
+  );
+}
+
+function Personal() {
+  useOps();
+  const { pf } = useActor();
+  const [tab, setTab] = useState('estructura');
+  if (!pf) return null;
+  const gestiona = puede(pf, 'gestionarPersonal');
   return (
     <div>
-      <Encabezado t="Personal y puestos" sub="Quien ocupa cada puesto, donde trabajo antes y su memorandum de asignacion.">
-        {permiso && <button onClick={() => setNuevo(true)}>Nueva persona</button>}
-      </Encabezado>
-      <Tabs val={tab} set={setTab} op={[['personal', 'Personal', vigentes.length], ['puestos', 'Puestos y roles', base.puestos.length]]} />
-      {tab === 'personal' ? (
-        <>
-          <div className="filtros"><label className="ancho">Buscar<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre o CI" /></label>
-            <label>Puesto<select value={pf} onChange={(e) => setPf(e.target.value)}><option value="">Todos</option>{base.puestos.map((p) => <option key={p.codigo} value={p.codigo}>{p.nombre}</option>)}</select></label>
-            <label>Departamento<select value={df} onChange={(e) => setDf(e.target.value)}><option value="">Todos</option>{Object.entries(DEPTOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label></div>
-          <div className="tarjeta"><Tabla por={20} filas={filas} clave={(a) => a.id} onClic={(a) => setSel(per.get(a.persona_id))} cols={[
-            ['CI', (a) => per.get(a.persona_id).ci || <span className="mut">sin CI</span>], ['Nombre', (a) => <b>{per.get(a.persona_id).nombre}</b>],
-            ['Puesto', (a) => (pst.get(a.puesto) || {}).nombre || a.puesto], ['Rol en el sistema', (a) => { const r = (pst.get(a.puesto) || {}).rol; return <Chip t={r} c={COLOR_ROL[r]} />; }],
-            ['Oficina o departamento', (a) => (a.oficina_id ? (ofi.get(a.oficina_id) || {}).nombre : a.dep ? nombreDep(a.dep) : 'Nacional')], ['Desde', (a) => a.desde],
-          ]} /></div>
-        </>
-      ) : <Puestos />}
-      {sel && <Ficha persona={sel} onCerrar={() => setSel(null)} permiso={permiso} />}
-      {nuevo && <NuevaPersona onCerrar={() => setNuevo(false)} />}
+      <Encabezado t="Personal y puestos" sub="Estructura de puestos con fechas: quien trabajo, en que oficina y en que periodo." />
+      <Tabs val={tab} set={setTab} op={[['estructura', 'Estructura'], ['quien', 'Quien trabajo donde'], gestiona && ['gestionar', 'Altas, traslados y bajas']]} />
+      {tab === 'estructura' && <Estructura pf={pf} />}
+      {tab === 'quien' && <QuienTrabajo pf={pf} />}
+      {tab === 'gestionar' && gestiona && <Gestionar pf={pf} />}
     </div>
   );
 }
-
-function Ficha({ persona, onCerrar, permiso }) {
-  const { base, sesion } = useApp();
-  const [mover, setMover] = useState(false); const [memo, setMemo] = useState(false);
-  const act = base.asignaciones.filter((a) => a.persona_id === persona.id && a.vigente);
-  const puedeEste = permiso && act.every((a) => puedeEnDep(sesion, 'personal.editar', a.dep));
-  return (
-    <Modal titulo={persona.nombre} onCerrar={onCerrar} ancho={900} pie={puedeEste ? <><button className="sec" onClick={() => setMemo(true)}>Subir memorandum</button><button onClick={() => setMover(true)}>Cambiar puesto u oficina</button></> : <button className="sec" onClick={onCerrar}>Cerrar</button>}>
-      <p className="sub">CI: <b>{persona.ci || 'sin CI'}</b>{persona.telefono ? ' · ' + persona.telefono : ''}</p>
-      <h3>Historial</h3>
-      <Historial persona={persona} />
-      {mover && <Traslado persona={persona} actual={act[0]} onCerrar={() => setMover(false)} />}
-      {memo && <SubirMemo persona={persona} asignacion={act[0]} onCerrar={() => setMemo(false)} />}
-    </Modal>
-  );
-}
-
-function NuevaPersona({ onCerrar }) {
-  const { base, sesion } = useApp();
-  const [p, setP] = useState({ nombre: '', ci: '', telefono: '', puesto: 'operador', oficinaId: '', dep: '' });
-  const [ejecutar, ocupado] = useAccion();
-  const set = (k, v) => setP((x) => ({ ...x, [k]: v }));
-  const ofs = base.oficinas.filter((o) => puedeEnDep(sesion, 'personal.editar', o.dep)).sort((a, b) => a.nombre.localeCompare(b.nombre));
-  const guardar = async () => {
-    const r = await ejecutar(async () => {
-      const id = await guardarPersona({ nombre: p.nombre, ci: p.ci, telefono: p.telefono }, p.oficinaId ? { oficinaId: Number(p.oficinaId), puesto: p.puesto } : {});
-      if (!p.oficinaId) await trasladar(id, { puesto: p.puesto, dep: p.dep || (sesion.rol === 'departamental' ? sesion.dep : null), desde: hoy() });
-    }, 'Persona creada');
-    if (r) onCerrar();
-  };
-  return (
-    <Modal titulo="Nueva persona" onCerrar={onCerrar} ancho={560} pie={<><button className="sec" onClick={onCerrar}>Cancelar</button><button disabled={ocupado} onClick={guardar}>Guardar</button></>}>
-      <div className="form"><label>CI<input value={p.ci} onChange={(e) => set('ci', e.target.value)} /></label><label>Telefono<input value={p.telefono} onChange={(e) => set('telefono', e.target.value)} /></label>
-        <label className="todo">Nombre completo<input value={p.nombre} onChange={(e) => set('nombre', e.target.value)} /></label>
-        <label className="todo">Puesto<select value={p.puesto} onChange={(e) => set('puesto', e.target.value)}>{base.puestos.map((x) => <option key={x.codigo} value={x.codigo}>{x.nombre}</option>)}</select></label>
-        <label className="todo">Oficina o brigada<select value={p.oficinaId} onChange={(e) => set('oficinaId', e.target.value)}><option value="">(ninguna: puesto departamental o nacional)</option>{ofs.map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}</select></label>
-        {!p.oficinaId && sesion.rol === 'nacional' && <label className="todo">Departamento<select value={p.dep} onChange={(e) => set('dep', e.target.value)}><option value="">Nacional</option>{Object.entries(DEPTOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}</div>
-    </Modal>
-  );
-}
-
-// Catalogo de puestos y el rol (permisos) que da cada uno.
-function Puestos() {
-  const { base, sesion } = useApp();
-  const [ejecutar] = useAccion();
-  const [nuevo, setNuevo] = useState({ codigo: '', nombre: '', rol: 'consulta' });
-  const [borrar, setBorrar] = useState(null);
-  const edita = puede(sesion, 'puestos.editar');
-  const cuenta = (c) => base.asignaciones.filter((a) => a.vigente && a.puesto === c).length;
-  return (
-    <div className="tarjeta">
-      <Aviso tipo="info">El <b>rol</b> decide lo que puede hacer quien ocupa el puesto. Los directores departamentales y el nacional pueden crear, editar y eliminar operadores; el responsable de oficina maneja su oficina; el operador declara su produccion.{!edita && ' Solo el Director Nacional edita esta lista.'}</Aviso>
-      <Tabla por={20} filas={base.puestos} clave={(p) => p.codigo} cols={[
-        ['Codigo', (p) => <code>{p.codigo}</code>],
-        ['Puesto', (p) => (edita ? <input defaultValue={p.nombre} onBlur={(e) => e.target.value.trim() && e.target.value !== p.nombre && ejecutar(() => guardarPuesto({ ...p, nombre: e.target.value.trim() }), 'Guardado')} /> : p.nombre)],
-        ['Rol en el sistema', (p) => (edita ? <select value={p.rol} onChange={(e) => ejecutar(() => guardarPuesto({ ...p, rol: e.target.value }), 'Rol actualizado')}>{Object.entries(ROLES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select> : <Chip t={p.rol} c={COLOR_ROL[p.rol]} />)],
-        ['Personas', (p) => cuenta(p.codigo), 'n'],
-        ...(edita ? [['', (p) => <button className="chico peligro" disabled={cuenta(p.codigo) > 0 || base.asignaciones.some((a) => a.puesto === p.codigo)} title="Solo se borra un puesto que nadie ocupo" onClick={() => setBorrar(p)}>Borrar</button>]] : []),
-      ]} />
-      {edita && (
-        <div className="filtros" style={{ marginTop: 12 }}>
-          <label>Codigo (sin espacios)<input value={nuevo.codigo} onChange={(e) => setNuevo({ ...nuevo, codigo: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_') })} /></label>
-          <label className="ancho">Nombre del puesto<input value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} /></label>
-          <label>Rol<select value={nuevo.rol} onChange={(e) => setNuevo({ ...nuevo, rol: e.target.value })}>{Object.entries(ROLES).map(([k, v]) => <option key={k} value={k}>{v.split(' (')[0]}</option>)}</select></label>
-          <button disabled={!nuevo.codigo || !nuevo.nombre} onClick={async () => { if (await ejecutar(() => crearPuesto({ ...nuevo, orden: base.puestos.length + 1 }), 'Puesto creado')) setNuevo({ codigo: '', nombre: '', rol: 'consulta' }); }}>Agregar puesto</button>
-        </div>
-      )}
-      {borrar && <Confirmar titulo="Borrar puesto" peligro si="Borrar" texto={'Se borra el puesto "' + borrar.nombre + '".'} onNo={() => setBorrar(null)} onSi={async () => { await ejecutar(() => borrarPuesto(borrar.codigo), 'Puesto borrado'); setBorrar(null); }} />}
-    </div>
-  );
-}
+export default conActor(Personal, 'personal');

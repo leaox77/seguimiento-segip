@@ -5,5 +5,4 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   build: { chunkSizeWarningLimit: 1600 },
-  test: { environment: 'node', include: ['src/__tests__/**/*.test.js'] },
 });

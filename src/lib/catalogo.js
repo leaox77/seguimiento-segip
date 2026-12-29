@@ -1,56 +1,123 @@
-// Catalogo base (oficinas de Bolivia segun el Plan Nacional de Monitoreo y las del exterior).
-// Oficinas de Bolivia: las 110 del Anexo 1 del Plan Nacional de Monitoreo (dic. 2026).
-// Oficinas del exterior: las que aparecen en los reportes de produccion del 16/12/2026; completar con la lista oficial.
-// Coordenadas aproximadas (centro de la localidad); se corrigen desde la ficha de cada oficina.
-export const DEPTOS = {"BE": "Beni", "CH": "Chuquisaca", "CB": "Cochabamba", "LP": "La Paz", "OR": "Oruro", "PD": "Pando", "PT": "Potosí", "SC": "Santa Cruz", "TJ": "Tarija", "EXT": "Exterior"};
-export const OFICINAS_BASE = [{"id": 1, "nombre": "Guayaramerín", "dep": "BE", "pais": "Bolivia", "lat": -10.83, "lng": -65.36, "principal": false}, {"id": 2, "nombre": "Oficina Principal Trinidad", "dep": "BE", "pais": "Bolivia", "lat": -14.834, "lng": -64.904, "principal": true}, {"id": 3, "nombre": "Riberalta", "dep": "BE", "pais": "Bolivia", "lat": -11.01, "lng": -66.07, "principal": false}, {"id": 4, "nombre": "Rurrenabaque", "dep": "BE", "pais": "Bolivia", "lat": -14.44, "lng": -67.53, "principal": false}, {"id": 5, "nombre": "San Borja", "dep": "BE", "pais": "Bolivia", "lat": -14.86, "lng": -66.75, "principal": false}, {"id": 6, "nombre": "Bicentenario", "dep": "CH", "pais": "Bolivia", "lat": -19.04, "lng": -65.26, "principal": false}, {"id": 7, "nombre": "Camargo", "dep": "CH", "pais": "Bolivia", "lat": -20.64, "lng": -65.21, "principal": false}, {"id": 8, "nombre": "Mercado Abasto Azari", "dep": "CH", "pais": "Bolivia", "lat": -19.05, "lng": -65.25, "principal": false}, {"id": 9, "nombre": "Monteagudo", "dep": "CH", "pais": "Bolivia", "lat": -19.81, "lng": -63.96, "principal": false}, {"id": 10, "nombre": "San Juanillo (Principal)", "dep": "CH", "pais": "Bolivia", "lat": -19.047, "lng": -65.259, "principal": true}, {"id": 11, "nombre": "Villa Serrano", "dep": "CH", "pais": "Bolivia", "lat": -19.12, "lng": -64.32, "principal": false}, {"id": 12, "nombre": "Aiquile", "dep": "CB", "pais": "Bolivia", "lat": -18.2, "lng": -65.18, "principal": false}, {"id": 13, "nombre": "Chimoré", "dep": "CB", "pais": "Bolivia", "lat": -16.99, "lng": -65.13, "principal": false}, {"id": 14, "nombre": "Cliza", "dep": "CB", "pais": "Bolivia", "lat": -17.59, "lng": -65.93, "principal": false}, {"id": 15, "nombre": "Colomi", "dep": "CB", "pais": "Bolivia", "lat": -17.35, "lng": -65.87, "principal": false}, {"id": 16, "nombre": "Entre Ríos", "dep": "CB", "pais": "Bolivia", "lat": -17.0, "lng": -64.37, "principal": false}, {"id": 17, "nombre": "Mizque", "dep": "CB", "pais": "Bolivia", "lat": -17.94, "lng": -65.34, "principal": false}, {"id": 18, "nombre": "Pongo Khasa", "dep": "CB", "pais": "Bolivia", "lat": -17.37, "lng": -66.17, "principal": false}, {"id": 19, "nombre": "Principal Cochabamba", "dep": "CB", "pais": "Bolivia", "lat": -17.393, "lng": -66.157, "principal": true}, {"id": 20, "nombre": "Puerto Villarroel Ivirgarzama", "dep": "CB", "pais": "Bolivia", "lat": -17.03, "lng": -64.86, "principal": false}, {"id": 21, "nombre": "Punata", "dep": "CB", "pais": "Bolivia", "lat": -17.55, "lng": -65.84, "principal": false}, {"id": 22, "nombre": "Quillacollo", "dep": "CB", "pais": "Bolivia", "lat": -17.4, "lng": -66.28, "principal": false}, {"id": 23, "nombre": "Sacaba", "dep": "CB", "pais": "Bolivia", "lat": -17.4, "lng": -66.04, "principal": false}, {"id": 24, "nombre": "San Antonio", "dep": "CB", "pais": "Bolivia", "lat": -17.4, "lng": -66.14, "principal": false}, {"id": 25, "nombre": "San Benito", "dep": "CB", "pais": "Bolivia", "lat": -17.52, "lng": -65.9, "principal": false}, {"id": 26, "nombre": "SEGELIC Cochabamba", "dep": "CB", "pais": "Bolivia", "lat": -17.38, "lng": -66.16, "principal": false}, {"id": 27, "nombre": "Sud Este", "dep": "CB", "pais": "Bolivia", "lat": -17.42, "lng": -66.12, "principal": false}, {"id": 28, "nombre": "Tiraque", "dep": "CB", "pais": "Bolivia", "lat": -17.42, "lng": -65.72, "principal": false}, {"id": 29, "nombre": "Villa Tunari", "dep": "CB", "pais": "Bolivia", "lat": -16.97, "lng": -65.42, "principal": false}, {"id": 30, "nombre": "Vinto-C", "dep": "CB", "pais": "Bolivia", "lat": -17.39, "lng": -66.31, "principal": false}, {"id": 31, "nombre": "Zona Sur Cochabamba", "dep": "CB", "pais": "Bolivia", "lat": -17.43, "lng": -66.15, "principal": false}, {"id": 32, "nombre": "Achacachi", "dep": "LP", "pais": "Bolivia", "lat": -16.05, "lng": -68.68, "principal": false}, {"id": 33, "nombre": "Apolo", "dep": "LP", "pais": "Bolivia", "lat": -14.72, "lng": -68.5, "principal": false}, {"id": 34, "nombre": "Caranavi", "dep": "LP", "pais": "Bolivia", "lat": -15.84, "lng": -67.57, "principal": false}, {"id": 35, "nombre": "Copacabana", "dep": "LP", "pais": "Bolivia", "lat": -16.17, "lng": -69.09, "principal": false}, {"id": 36, "nombre": "Distrito Uno - Santa Rosa", "dep": "LP", "pais": "Bolivia", "lat": -16.51, "lng": -68.17, "principal": false}, {"id": 37, "nombre": "Interprovincial", "dep": "LP", "pais": "Bolivia", "lat": -16.49, "lng": -68.14, "principal": false}, {"id": 38, "nombre": "Ixiamas", "dep": "LP", "pais": "Bolivia", "lat": -13.76, "lng": -68.14, "principal": false}, {"id": 39, "nombre": "La Asunta", "dep": "LP", "pais": "Bolivia", "lat": -16.12, "lng": -67.2, "principal": false}, {"id": 40, "nombre": "Laja", "dep": "LP", "pais": "Bolivia", "lat": -16.53, "lng": -68.38, "principal": false}, {"id": 41, "nombre": "Metropolitana", "dep": "LP", "pais": "Bolivia", "lat": -16.5, "lng": -68.13, "principal": false}, {"id": 42, "nombre": "Oficina Nacional", "dep": "LP", "pais": "Bolivia", "lat": -16.51, "lng": -68.12, "principal": false}, {"id": 43, "nombre": "Pacajes Caluyo", "dep": "LP", "pais": "Bolivia", "lat": -17.17, "lng": -68.45, "principal": false}, {"id": 44, "nombre": "Palos Blancos", "dep": "LP", "pais": "Bolivia", "lat": -15.58, "lng": -67.25, "principal": false}, {"id": 45, "nombre": "Patacamaya", "dep": "LP", "pais": "Bolivia", "lat": -17.24, "lng": -67.92, "principal": false}, {"id": 46, "nombre": "Plaza Villarroel", "dep": "LP", "pais": "Bolivia", "lat": -16.49, "lng": -68.12, "principal": false}, {"id": 47, "nombre": "Principal La Paz", "dep": "LP", "pais": "Bolivia", "lat": -16.5, "lng": -68.128, "principal": true}, {"id": 48, "nombre": "SEGELIC El Alto", "dep": "LP", "pais": "Bolivia", "lat": -16.5, "lng": -68.19, "principal": false}, {"id": 49, "nombre": "SEGELIC La Paz", "dep": "LP", "pais": "Bolivia", "lat": -16.51, "lng": -68.12, "principal": false}, {"id": 50, "nombre": "Senkata", "dep": "LP", "pais": "Bolivia", "lat": -16.58, "lng": -68.19, "principal": false}, {"id": 51, "nombre": "Sorata", "dep": "LP", "pais": "Bolivia", "lat": -15.77, "lng": -68.65, "principal": false}, {"id": 52, "nombre": "Teleférico Celeste (El Prado)", "dep": "LP", "pais": "Bolivia", "lat": -16.5, "lng": -68.133, "principal": false}, {"id": 53, "nombre": "Teleférico Rojo El Alto", "dep": "LP", "pais": "Bolivia", "lat": -16.49, "lng": -68.16, "principal": false}, {"id": 54, "nombre": "Viacha", "dep": "LP", "pais": "Bolivia", "lat": -16.65, "lng": -68.3, "principal": false}, {"id": 55, "nombre": "Zona Sur (Megacenter)", "dep": "LP", "pais": "Bolivia", "lat": -16.53, "lng": -68.08, "principal": false}, {"id": 56, "nombre": "Challapata", "dep": "OR", "pais": "Bolivia", "lat": -18.9, "lng": -66.78, "principal": false}, {"id": 57, "nombre": "Huanuni", "dep": "OR", "pais": "Bolivia", "lat": -18.29, "lng": -66.84, "principal": false}, {"id": 58, "nombre": "Oficina Principal Oruro", "dep": "OR", "pais": "Bolivia", "lat": -17.97, "lng": -67.11, "principal": true}, {"id": 59, "nombre": "Vinto-O", "dep": "OR", "pais": "Bolivia", "lat": -17.99, "lng": -67.04, "principal": false}, {"id": 60, "nombre": "Zona Norte (Caqueo)", "dep": "OR", "pais": "Bolivia", "lat": -17.94, "lng": -67.11, "principal": false}, {"id": 61, "nombre": "Zona Sud", "dep": "OR", "pais": "Bolivia", "lat": -17.99, "lng": -67.12, "principal": false}, {"id": 62, "nombre": "El Sena", "dep": "PD", "pais": "Bolivia", "lat": -11.48, "lng": -67.24, "principal": false}, {"id": 63, "nombre": "Oficina Principal Cobija", "dep": "PD", "pais": "Bolivia", "lat": -11.03, "lng": -68.77, "principal": true}, {"id": 64, "nombre": "10 de Noviembre", "dep": "PT", "pais": "Bolivia", "lat": -19.58, "lng": -65.75, "principal": true}, {"id": 65, "nombre": "Delicias", "dep": "PT", "pais": "Bolivia", "lat": -19.59, "lng": -65.76, "principal": false}, {"id": 66, "nombre": "Llallagua", "dep": "PT", "pais": "Bolivia", "lat": -18.42, "lng": -66.58, "principal": false}, {"id": 67, "nombre": "San Cristóbal", "dep": "PT", "pais": "Bolivia", "lat": -21.1, "lng": -67.17, "principal": false}, {"id": 68, "nombre": "Tupiza", "dep": "PT", "pais": "Bolivia", "lat": -21.44, "lng": -65.72, "principal": false}, {"id": 69, "nombre": "Uncía", "dep": "PT", "pais": "Bolivia", "lat": -18.47, "lng": -66.57, "principal": false}, {"id": 70, "nombre": "Uyuni", "dep": "PT", "pais": "Bolivia", "lat": -20.46, "lng": -66.83, "principal": false}, {"id": 71, "nombre": "Villazón", "dep": "PT", "pais": "Bolivia", "lat": -22.09, "lng": -65.6, "principal": false}, {"id": 72, "nombre": "Ascensión de Guarayos", "dep": "SC", "pais": "Bolivia", "lat": -15.89, "lng": -63.19, "principal": false}, {"id": 73, "nombre": "Camiri", "dep": "SC", "pais": "Bolivia", "lat": -20.05, "lng": -63.52, "principal": false}, {"id": 74, "nombre": "Charagua", "dep": "SC", "pais": "Bolivia", "lat": -19.79, "lng": -63.2, "principal": false}, {"id": 75, "nombre": "Concepción", "dep": "SC", "pais": "Bolivia", "lat": -16.13, "lng": -62.03, "principal": false}, {"id": 76, "nombre": "Cotoca", "dep": "SC", "pais": "Bolivia", "lat": -17.75, "lng": -63.04, "principal": false}, {"id": 77, "nombre": "Cuatro Cañadas", "dep": "SC", "pais": "Bolivia", "lat": -17.47, "lng": -62.37, "principal": false}, {"id": 78, "nombre": "Distrito 12", "dep": "SC", "pais": "Bolivia", "lat": -17.84, "lng": -63.19, "principal": false}, {"id": 79, "nombre": "El Torno", "dep": "SC", "pais": "Bolivia", "lat": -17.99, "lng": -63.39, "principal": false}, {"id": 80, "nombre": "General Saavedra", "dep": "SC", "pais": "Bolivia", "lat": -17.23, "lng": -63.18, "principal": false}, {"id": 81, "nombre": "Indana", "dep": "SC", "pais": "Bolivia", "lat": -17.79, "lng": -63.15, "principal": false}, {"id": 82, "nombre": "La Guardia", "dep": "SC", "pais": "Bolivia", "lat": -17.9, "lng": -63.33, "principal": false}, {"id": 83, "nombre": "Mineros", "dep": "SC", "pais": "Bolivia", "lat": -17.12, "lng": -63.23, "principal": false}, {"id": 84, "nombre": "Montero", "dep": "SC", "pais": "Bolivia", "lat": -17.34, "lng": -63.25, "principal": false}, {"id": 85, "nombre": "Nuevo Mutualista", "dep": "SC", "pais": "Bolivia", "lat": -17.76, "lng": -63.16, "principal": false}, {"id": 86, "nombre": "Pampa de la Isla", "dep": "SC", "pais": "Bolivia", "lat": -17.77, "lng": -63.12, "principal": false}, {"id": 87, "nombre": "Plan 3000", "dep": "SC", "pais": "Bolivia", "lat": -17.83, "lng": -63.13, "principal": true}, {"id": 88, "nombre": "Portachuelo", "dep": "SC", "pais": "Bolivia", "lat": -17.35, "lng": -63.39, "principal": false}, {"id": 89, "nombre": "Primero de Mayo", "dep": "SC", "pais": "Bolivia", "lat": -17.76, "lng": -63.13, "principal": false}, {"id": 90, "nombre": "Puerto Quijarro", "dep": "SC", "pais": "Bolivia", "lat": -17.78, "lng": -57.77, "principal": false}, {"id": 91, "nombre": "Puerto Suárez", "dep": "SC", "pais": "Bolivia", "lat": -18.96, "lng": -57.8, "principal": false}, {"id": 92, "nombre": "Samaipata", "dep": "SC", "pais": "Bolivia", "lat": -18.18, "lng": -63.87, "principal": false}, {"id": 93, "nombre": "San Carlos", "dep": "SC", "pais": "Bolivia", "lat": -17.4, "lng": -63.73, "principal": false}, {"id": 94, "nombre": "San Ignacio de Velasco", "dep": "SC", "pais": "Bolivia", "lat": -16.37, "lng": -60.96, "principal": false}, {"id": 95, "nombre": "San Javier", "dep": "SC", "pais": "Bolivia", "lat": -16.27, "lng": -62.51, "principal": false}, {"id": 96, "nombre": "San José de Chiquitos", "dep": "SC", "pais": "Bolivia", "lat": -17.85, "lng": -60.74, "principal": false}, {"id": 97, "nombre": "San Julián", "dep": "SC", "pais": "Bolivia", "lat": -16.91, "lng": -62.62, "principal": false}, {"id": 98, "nombre": "San Matías", "dep": "SC", "pais": "Bolivia", "lat": -16.36, "lng": -58.4, "principal": false}, {"id": 99, "nombre": "Vallegrande", "dep": "SC", "pais": "Bolivia", "lat": -18.49, "lng": -64.11, "principal": false}, {"id": 100, "nombre": "Warnes", "dep": "SC", "pais": "Bolivia", "lat": -17.51, "lng": -63.17, "principal": false}, {"id": 101, "nombre": "Warnes Satélite Norte", "dep": "SC", "pais": "Bolivia", "lat": -17.57, "lng": -63.18, "principal": false}, {"id": 102, "nombre": "Yapacaní", "dep": "SC", "pais": "Bolivia", "lat": -17.4, "lng": -63.83, "principal": false}, {"id": 103, "nombre": "Bermejo", "dep": "TJ", "pais": "Bolivia", "lat": -22.73, "lng": -64.34, "principal": false}, {"id": 104, "nombre": "Caraparí", "dep": "TJ", "pais": "Bolivia", "lat": -21.82, "lng": -63.74, "principal": false}, {"id": 105, "nombre": "Entre Ríos Tarija", "dep": "TJ", "pais": "Bolivia", "lat": -21.53, "lng": -64.17, "principal": false}, {"id": 106, "nombre": "Lourdes", "dep": "TJ", "pais": "Bolivia", "lat": -21.53, "lng": -64.73, "principal": false}, {"id": 107, "nombre": "Megacenter Ofi. Central", "dep": "TJ", "pais": "Bolivia", "lat": -21.53, "lng": -64.74, "principal": true}, {"id": 108, "nombre": "San Jorge", "dep": "TJ", "pais": "Bolivia", "lat": -21.54, "lng": -64.72, "principal": false}, {"id": 109, "nombre": "Villamontes", "dep": "TJ", "pais": "Bolivia", "lat": -21.26, "lng": -63.47, "principal": false}, {"id": 110, "nombre": "Yacuiba", "dep": "TJ", "pais": "Bolivia", "lat": -22.02, "lng": -63.68, "principal": false}, {"id": 111, "nombre": "Buenos Aires", "dep": "EXT", "pais": "Argentina", "lat": -34.6, "lng": -58.38, "principal": false}, {"id": 112, "nombre": "Mendoza", "dep": "EXT", "pais": "Argentina", "lat": -32.89, "lng": -68.83, "principal": false}, {"id": 113, "nombre": "São Paulo", "dep": "EXT", "pais": "Brasil", "lat": -23.55, "lng": -46.63, "principal": false}, {"id": 114, "nombre": "Santiago", "dep": "EXT", "pais": "Chile", "lat": -33.45, "lng": -70.67, "principal": false}, {"id": 115, "nombre": "Iquique", "dep": "EXT", "pais": "Chile", "lat": -20.21, "lng": -70.15, "principal": false}, {"id": 116, "nombre": "Calama", "dep": "EXT", "pais": "Chile", "lat": -22.46, "lng": -68.93, "principal": false}, {"id": 117, "nombre": "Madrid", "dep": "EXT", "pais": "España", "lat": 40.42, "lng": -3.7, "principal": false}, {"id": 118, "nombre": "Barcelona", "dep": "EXT", "pais": "España", "lat": 41.39, "lng": 2.17, "principal": false}];
-
-// ---------- tipos de produccion ----------
-// 'operador' = lo carga o aparece por operador; 'ingreso' = el operador puede declararlo en su ingreso diario.
-export const TIPOS_PROD = {
-  CI: { nombre: 'Cedulas de identidad', corto: 'Cedulas', color: '#044C7E' },
-  LC: { nombre: 'Licencias para conducir', corto: 'Licencias', color: '#F18624' },
-  CIE: { nombre: 'Cedulas de extranjero', corto: 'Extranjeria', color: '#6C4DB8' },
-  DUP_CI_DIG: { nombre: 'Duplicado de cedula digital', corto: 'Dup. cedula digital', color: '#1E8E5A' },
-  DUP_LC_DIG: { nombre: 'Duplicado de licencia digital', corto: 'Dup. licencia digital', color: '#2A9D8F' },
-  CERT_DIG: { nombre: 'Certificacion digital', corto: 'Cert. digital', color: '#8E6C1E' },
-  CERT_DATOS: { nombre: 'Certificacion de datos', corto: 'Cert. datos', color: '#B5483A' },
-  BIOM_1: { nombre: 'Biometrizados por primera vez', corto: 'Biometria 1a vez', color: '#3D5A80' },
-  BIOM_ACT: { nombre: 'Biometrizados (actualizacion)', corto: 'Biometria actualiz.', color: '#5C7AA3' },
-};
-export const CLAVES_TIPOS = Object.keys(TIPOS_PROD);
-// lo que normalmente emite una oficina
-export const HABILITADOS_BASE = ['CI', 'LC', 'CERT_DATOS', 'BIOM_1', 'BIOM_ACT', 'DUP_CI_DIG', 'DUP_LC_DIG'];
-export const HABILITADOS_EXT = ['CI', 'CERT_DATOS', 'BIOM_1', 'BIOM_ACT'];
-
-// ---------- puestos y roles ----------
-// rol = lo que puede hacer en el sistema. Los puestos y su rol se editan desde Personal > Puestos y roles.
-export const ROLES = {
-  nacional: 'Nacional (ve y administra todo el pais)',
-  departamental: 'Departamental (administra su departamento)',
-  oficina: 'Oficina (responsable de su oficina)',
-  operador: 'Operador (ve y carga lo suyo)',
-  consulta: 'Solo consulta',
-};
-export const PUESTOS_BASE = [
-  { codigo: 'dno', nombre: 'Director Nacional de Operaciones', rol: 'nacional', orden: 1 },
-  { codigo: 'dnbm', nombre: 'Director Nacional de Brigadas Moviles', rol: 'nacional', orden: 2 },
-  { codigo: 'oficial_monitoreo', nombre: 'Oficial de Indicadores y Monitoreo', rol: 'consulta', orden: 3 },
-  { codigo: 'director', nombre: 'Director departamental', rol: 'departamental', orden: 4 },
-  { codigo: 'resp_operaciones', nombre: 'Responsable de operaciones', rol: 'departamental', orden: 5 },
-  { codigo: 'supervisor', nombre: 'Supervisor de operaciones', rol: 'consulta', orden: 6 },
-  { codigo: 'resp_oficina', nombre: 'Responsable de oficina', rol: 'oficina', orden: 7 },
-  { codigo: 'oficial_operaciones', nombre: 'Oficial de operaciones', rol: 'oficina', orden: 8 },
-  { codigo: 'operador', nombre: 'Tecnico de operaciones (operador)', rol: 'operador', orden: 9 },
-  { codigo: 'aux_operaciones', nombre: 'Auxiliar de operaciones', rol: 'consulta', orden: 10 },
+import * as XLSX from 'xlsx';
+import { norm } from './normalizar.js';
+const CLAVES = ['DEPARTAMENTO', 'PROVINCIA', 'MUNICIPIO', 'DENOMINACION', 'DIRECCION', 'LATITUD', 'LONGITUD', 'NOMBRE', 'OFICINA'];
+export function leerCatalogo(buf) {
+  const wb = XLSX.read(buf, { type: 'array' });
+  const hojas = [];
+  for (const nombre of wb.SheetNames) {
+    const filas = XLSX.utils.sheet_to_json(wb.Sheets[nombre], { header: 1, raw: true, defval: '' });
+    let h = -1;
+    for (let i = 0; i < Math.min(filas.length, 15) && h < 0; i++) {
+      if (filas[i].map(norm).filter(c => CLAVES.some(k => c.startsWith(k))).length >= 3) h = i;
+    }
+    if (h < 0) continue;
+    const cab = filas[h].map((c, j) => String(c).trim() || 'COL' + (j + 1));
+    const datos = filas.slice(h + 1).filter(f => f.some(c => String(c).trim() !== '')).map(f => Object.fromEntries(cab.map((c, j) => [c, f[j]])));
+    if (datos.length) hojas.push({ nombre, cab, filas: datos });
+  }
+  return hojas;
+}
+export const CAMPOS = [
+  { id: 'departamento', etiqueta: 'Departamento', req: true, alias: ['DEPARTAMENTO', 'DEPTO'] },
+  { id: 'provincia', etiqueta: 'Provincia', alias: ['PROVINCIA'] },
+  { id: 'municipio', etiqueta: 'Municipio', alias: ['MUNICIPIO', 'LOCALIDAD', 'CIUDAD'] },
+  { id: 'nombre', etiqueta: 'Nombre de la oficina', req: true, alias: ['DENOMINACION', 'NOMBRE', 'OFICINA', 'REGIONAL'] },
+  { id: 'direccion', etiqueta: 'Direccion', alias: ['DIRECCION'] },
+  { id: 'emiteCI', etiqueta: 'Emite CI', alias: ['EMITE CI'] },
+  { id: 'emiteLC', etiqueta: 'Emite LC', alias: ['EMITE LC'] },
+  { id: 'emiteCIE', etiqueta: 'Emite CIE', alias: ['EMITE CIE'] },
+  { id: 'horarioInicio', etiqueta: 'Horario inicio', alias: ['HORARIO INICIO'] },
+  { id: 'horarioFin', etiqueta: 'Horario fin', alias: ['HORARIO FIN'] },
+  { id: 'modalidad', etiqueta: 'Tipo / modalidad', alias: ['TIPO OFICINA', 'MODALIDAD'] },
+  { id: 'dependencia', etiqueta: 'Dependencia', alias: ['DIRECCION DEPENDIENTE', 'DEPENDENCIA'] },
+  { id: 'lng', etiqueta: 'Longitud (X)', req: true, alias: ['LONGITUD X', 'LONGITUD', 'LNG'] },
+  { id: 'lat', etiqueta: 'Latitud (Y)', req: true, alias: ['LATITUD Y', 'LATITUD', 'LAT'] },
+  { id: 'mapaUrl', etiqueta: 'Enlace de mapa', alias: ['DIRECCION GEOGRAFICA', 'MAPA', 'URL'] },
+  { id: 'orden', etiqueta: 'N (orden)', alias: ['CANT', 'NRO'] },
 ];
-
-export const PARAMS_BASE = {
-  diasLaborables: [1, 2, 3, 4, 5, 6], // 0 = domingo
-  metaOperador: 60,
-  umbralCumple: 90,
-  umbralParcial: 75,
-  ingresoPorDefecto: 'ayer', // 'ayer' | 'hoy'
-  alertaCero: true,
-  tiposActivos: Object.fromEntries(CLAVES_TIPOS.map((t) => [t, true])),
+export function autoMapear(cab) {
+  const m = {}; const usadas = new Set();
+  for (const c of CAMPOS) {
+    let hit = null;
+    for (const a of c.alias) { hit = cab.find(h => !usadas.has(h) && norm(h) === a); if (hit) break; }
+    if (!hit) for (const a of c.alias) { if (a.length < 4) continue; hit = cab.find(h => !usadas.has(h) && norm(h).startsWith(a)); if (hit) break; }
+    m[c.id] = hit || ''; if (hit) usadas.add(hit);
+  }
+  return m;
+}
+export const REGLAS = {
+  quitarTildes: true,
+  desambiguarDuplicados: true,
+  edaMarca: 'EDA',
+  latMin: -23, latMax: -9, lngMin: -70, lngMax: -57,
+  clasif: { 3: 'MEGACENTRO', 2: 'INTERMEDIA', 1: 'PEQUENA', 0: 'Sin clasificar' },
 };
+const limpiar = (v, tildes) => { let s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toUpperCase(); if (tildes) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return s; };
+const hhmm = (v) => {
+  if (v === '' || v == null) return '';
+  if (typeof v === 'number') { const m = Math.round((v % 1) * 1440); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  const m = String(v).match(/(\d{1,2}):(\d{2})/); return m ? m[1].padStart(2, '0') + ':' + m[2] : '';
+};
+const si = (v, sigla) => { const s = String(v == null ? '' : v).trim().toUpperCase(); return s === sigla || s === 'SI' || s === 'X' || s === '1'; };
+const num = (v) => { if (v === '' || v == null) return null; const n = typeof v === 'number' ? v : Number(String(v).replace(',', '.').trim()); return Number.isFinite(n) ? n : null; };
+export function transformar(filas, mapa, reglas) {
+  const R = { ...REGLAS, ...(reglas || {}) };
+  const get = (f, id) => (mapa[id] ? f[mapa[id]] : '');
+  const out = []; const vistos = new Map();
+  filas.forEach((f, i) => {
+    const av = [], er = [];
+    const dep = limpiar(get(f, 'departamento'), R.quitarTildes);
+    const nombreRaw = String(get(f, 'nombre') == null ? '' : get(f, 'nombre'));
+    const nombre = limpiar(nombreRaw, false).replace(/\s*\(\s*/g, ' (').replace(/\s*\)/g, ')');
+    if (nombre !== nombreRaw.trim().toUpperCase()) av.push('Nombre normalizado (espacios o formato)');
+    const servicios = [si(get(f, 'emiteCI'), 'CI') && 'CI', si(get(f, 'emiteLC'), 'LC') && 'LC', si(get(f, 'emiteCIE'), 'CIE') && 'CIE'].filter(Boolean);
+    const esEDA = limpiar(get(f, 'modalidad'), true).includes(R.edaMarca);
+    let hi = hhmm(get(f, 'horarioInicio')), hf = hhmm(get(f, 'horarioFin'));
+    if (hi === '00:00' && hf === '00:00') { if (esEDA) hf = '24:00'; else av.push('Horario 00:00 a 00:00 en oficina que no es EDA'); }
+    const lat = num(get(f, 'lat')), lng = num(get(f, 'lng'));
+    if (lat == null || lng == null) er.push('Sin coordenadas');
+    else if (lat < R.latMin || lat > R.latMax || lng < R.lngMin || lng > R.lngMax) {
+      if (lng >= R.latMin && lng <= R.latMax && lat >= R.lngMin && lat <= R.lngMax) er.push('Latitud y longitud parecen invertidas');
+      else er.push('Coordenadas fuera de Bolivia');
+    }
+    if (!dep) er.push('Sin departamento');
+    if (!nombre) er.push('Sin nombre');
+    if (!servicios.length) er.push('No emite ningun documento');
+    else if (!servicios.includes('CI')) av.push('No emite CI (solo ' + servicios.join(', ') + ')');
+    if (nombre && nombre === dep) av.push('El nombre es igual al departamento');
+    const mapaUrl = String(get(f, 'mapaUrl') == null ? '' : get(f, 'mapaUrl')).trim();
+    if (!mapaUrl) av.push('Sin enlace de mapa');
+    const direccion = String(get(f, 'direccion') == null ? '' : get(f, 'direccion')).replace(/\s+/g, ' ').trim();
+    if (!direccion) av.push('Sin direccion');
+    let nombreFinal = nombre; const llave = dep + '|' + nombre;
+    if (nombre && vistos.has(llave)) {
+      if (R.desambiguarDuplicados) { const n = vistos.get(llave) + 1; vistos.set(llave, n); nombreFinal = nombre + ' (' + n + ')'; av.push('Nombre repetido en el departamento: se renombro a ' + nombreFinal); }
+      else er.push('Nombre repetido en el departamento');
+    } else if (nombre) vistos.set(llave, 1);
+    out.push({ fila: i + 2, estado: er.length ? 'ERROR' : av.length ? 'AVISO' : 'OK', avisos: av, errores: er, incluir: !er.length,
+      oficina: { nombre: nombreFinal, pais: 'BOLIVIA', departamento: dep, provincia: limpiar(get(f, 'provincia'), R.quitarTildes), municipio: limpiar(get(f, 'municipio'), R.quitarTildes), direccion, servicios, modalidad: esEDA ? 'EDA 24/7' : 'PERMANENTE', horarioInicio: hi, horarioFin: hf, dependencia: limpiar(get(f, 'dependencia'), true), lat, lng, mapaUrl, clasificacion: R.clasif[servicios.length] || 'Sin clasificar', orden: num(get(f, 'orden')), porValidar: true, activa: true } });
+  });
+  return { filas: out, resumen: { total: out.length, ok: out.filter(r => r.estado === 'OK').length, avisos: out.filter(r => r.estado === 'AVISO').length, errores: out.filter(r => r.estado === 'ERROR').length } };
+}
+export function generarAlias(oficinas) {
+  const cuenta = {};
+  const lista = oficinas.map(o => {
+    const base = o.nombre.replace(/\s*\(PRINCIPAL\)/, '').replace(/\s*\(\d+\)$/, '').trim();
+    const c = new Set([o.nombre, base, 'SEGIP ' + base, base + ' ' + o.departamento, o.departamento + ' ' + base]);
+    if (/\(PRINCIPAL\)/.test(o.nombre)) { c.add('PRINCIPAL ' + base); c.add('OFICINA PRINCIPAL ' + base); }
+    const l = [...c].map(norm).filter(Boolean);
+    l.forEach(a => { (cuenta[a] = cuenta[a] || new Set()).add(o.departamento + '|' + o.nombre); });
+    return l;
+  });
+  return lista.map(l => l.filter(a => cuenta[a].size === 1));
+}
+export const COLUMNAS_BD = ['nombre', 'pais', 'departamento', 'provincia', 'municipio', 'direccion', 'latitud', 'longitud', 'servicios', 'modalidad', 'horario_inicio', 'horario_fin', 'dependencia', 'mapa_url', 'clasificacion', 'por_validar', 'activa'];
+const filaBD = (o) => [o.nombre, o.pais, o.departamento, o.provincia, o.municipio, o.direccion, o.lat, o.lng, '{' + o.servicios.join(',') + '}', o.modalidad, o.horarioInicio, o.horarioFin, o.dependencia, o.mapaUrl, o.clasificacion, o.porValidar, o.activa];
+export function aCSV(of) {
+  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  return [COLUMNAS_BD.map(q).join(','), ...of.map(o => filaBD(o).map(q).join(','))].join('\n');
+}
+export function aSQL(of) {
+  const e = (v) => v === null || v === undefined || v === '' ? 'null' : typeof v === 'number' || typeof v === 'boolean' ? String(v) : "'" + String(v).replace(/'/g, "''") + "'";
+  return 'insert into oficina (' + COLUMNAS_BD.join(', ') + ') values\n' + of.map(o => '  (' + filaBD(o).map(e).join(', ') + ')').join(',\n') + ';\n';
+}

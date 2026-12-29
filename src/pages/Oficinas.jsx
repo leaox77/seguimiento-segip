@@ -1,87 +1,65 @@
-import { useState, useMemo } from 'react';
+import { Pag } from '../components/ui';
+import { Select } from '../components/ui';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp, useAccion } from '../hooks.jsx';
-import { guardarOficina, eliminarOficina } from '../lib/servicios.js';
-import { indicadoresRed } from '../lib/calculos.js';
-import { TIPOS_PROD, CLAVES_TIPOS, DEPTOS, HABILITADOS_BASE, HABILITADOS_EXT } from '../lib/catalogo.js';
-import { puede, puedeEnDep } from '../lib/permisos.js';
-import { plantilla } from '../lib/importador.js';
-import { Encabezado, Chip, Kpi, Tabla, Tabs, Modal, Confirmar, Aviso, OpcionesDep, nombreDep, COL } from '../ui.jsx';
-import { FiltroRed, useFiltro, aplicarFiltro, Mapa, Leyenda } from '../components.jsx';
-
-const VACIA = { nombre: '', tipo: 'oficina', dep: 'LP', pais: '', direccion: '', lat: '', lng: '', principal: false, activa: true, habilitados: HABILITADOS_BASE };
-
-export default function Oficinas({ soloBrigadas = false }) {
-  const { base, sesion, oficinasVisibles } = useApp();
-  const [f, setF] = useFiltro(soloBrigadas ? { tipo: 'brigada' } : {});
-  const [vista, setVista] = useState('lista');
-  const [edit, setEdit] = useState(null);
-  const [borrar, setBorrar] = useState(null);
-  const [ejecutar] = useAccion();
-  const lista = useMemo(() => aplicarFiltro(oficinasVisibles, f), [oficinasVisibles, f]);
-  const red = indicadoresRed(oficinasVisibles);
-  const nOps = useMemo(() => { const m = new Map(); base.asignaciones.filter((a) => a.vigente && a.puesto === 'operador').forEach((a) => m.set(a.oficina_id, (m.get(a.oficina_id) || 0) + 1)); return m; }, [base]);
-  const edita = (o) => puedeEnDep(sesion, 'oficinas.editar', o ? o.dep : null);
-  const nuevaPermitida = puede(sesion, 'oficinas.editar');
-  const titulo = soloBrigadas ? 'Brigadas' : 'Oficinas';
-
+import { resumenOficinas, ultimaFecha, estado, DEPARTAMENTOS, TIPOS } from '../lib/datos';
+import { useOps, Chip, COL, Tabla } from '../operaciones/ui';
+import { actorActual, puede, brigadas, comisionadosDe, oficinas as todasOfs, hoy } from '../operaciones/store';
+import { DEPTOS } from '../operaciones/catalogo';
+import EditarOficina from '../operaciones/editarOficina';
+import '../operaciones/ops.css';
+const q = (s) => String(s || '').toLowerCase();
+export default function Oficinas() {
+  useOps();
+  const f = ultimaFecha(); const todas = resumenOficinas(f);
+  const pf = actorActual(); const crea = puede(pf, 'editarOficina') && (pf.nacional || pf.puesto === 'director' || pf.puesto === 'resp_operaciones');
+  const [ver, setVer] = useState('oficinas'); const [nueva, setNueva] = useState(false);
+  const brig = brigadas().filter((x) => pf && (pf.nacional || x.dep === pf.dep));
+  const ofs = todasOfs().filter((o) => pf && (pf.nacional || pf.oficinaIds.includes(o.id)));
+  const [b, setB] = useState(''); const [dep, setDep] = useState(''); const [tipo, setTipo] = useState('');
+  const [est, setEst] = useState(''); const [doc, setDoc] = useState(''); const [ord, setOrd] = useState('nombre');
+  const filas = todas.filter(o => (!b || q(o.nombre).includes(q(b))) && (!dep || o.departamento === dep) && (!tipo || o.tipo === tipo) && (!est || estado(o.cumplimiento) === est) && (!doc || o[doc] > 0))
+    .sort((a, c) => ord === 'nombre' ? String(a.nombre).localeCompare(String(c.nombre)) : (c[ord] || 0) - (a[ord] || 0));
+  const sum = (k) => filas.reduce((a, o) => a + (o[k] || 0), 0);
+  const limpiar = () => { setB(''); setDep(''); setTipo(''); setEst(''); setDoc(''); setOrd('nombre'); };
   return (
     <div>
-      <Encabezado t={titulo} sub="Oficinas y brigadas moviles de Bolivia y del exterior, con su ubicacion en el mapa.">
-        {nuevaPermitida && <button onClick={() => setEdit({ ...VACIA, tipo: soloBrigadas ? 'brigada' : 'oficina', dep: sesion.rol === 'departamental' ? sesion.dep : 'LP' })}>{soloBrigadas ? 'Nueva brigada' : 'Nueva oficina o brigada'}</button>}
-        {nuevaPermitida && <Link className="btn sec" to="/cargar">Cargar desde Excel</Link>}
-        {nuevaPermitida && <button className="sec" onClick={() => plantilla('oficinas')}>Plantilla</button>}
-      </Encabezado>
+      <h1>Oficinas</h1>
       <div className="kpis">
-        <Kpi t="Oficinas en Bolivia" v={red.oficinasBolivia} c={COL.azul} />
-        <Kpi t="Oficinas en el exterior" v={red.oficinasExterior} c={COL.verde} />
-        <Kpi t="Brigadas en Bolivia" v={red.brigadasBolivia} c={COL.morado} />
-        <Kpi t="Brigadas en el exterior" v={red.brigadasExterior} c={COL.morado} />
+        <div className="card kpi"><b>{ofs.filter((o) => o.dep !== 'EXT').length}</b><span>Oficinas en Bolivia</span></div>
+        <div className="card kpi"><b>{ofs.filter((o) => o.dep === 'EXT').length}</b><span>Oficinas en el exterior</span></div>
+        <div className="card kpi"><b>{brig.filter((x) => x.dep !== 'EXT').length}</b><span>Brigadas en Bolivia</span></div>
+        <div className="card kpi"><b>{brig.filter((x) => x.dep === 'EXT').length}</b><span>Brigadas en el exterior</span></div>
       </div>
-      <FiltroRed f={f} set={setF} oficinas={oficinasVisibles} conOficina={false} conBuscar conTipo={!soloBrigadas} />
-      <Tabs val={vista} set={setVista} op={[['lista', 'Lista', lista.length], ['mapa', 'Mapa']]} />
-      {vista === 'mapa' ? (
-        <div className="tarjeta"><Mapa oficinas={lista} onElegirOficina={(o) => (edita(o) ? setEdit(o) : null)} /><Leyenda />{lista.some((o) => o.lat == null) && <p className="mut">{lista.filter((o) => o.lat == null).length} no tienen ubicacion: editalas y marca el punto en el mapa.</p>}</div>
-      ) : (
-        <div className="tarjeta"><Tabla por={20} filas={lista} clave={(o) => o.id} onClic={(o) => setEdit(o)} vacio="No hay oficinas con ese filtro" cols={[
-          ['Nombre', (o) => <b>{o.nombre}</b>], ['Tipo', (o) => (o.tipo === 'brigada' ? <Chip t="Brigada" c={COL.morado} /> : <Chip t="Oficina" c={COL.azul} />)],
-          ['Departamento o pais', (o) => (o.dep === 'EXT' ? o.pais : nombreDep(o.dep))], ['Operadores', (o) => nOps.get(o.id) || 0, 'n'],
-          ['Ubicacion', (o) => (o.lat != null ? <Chip t="en mapa" c={COL.verde} /> : <Chip t="sin ubicar" c={COL.naranja} />)], ['Estado', (o) => (o.activa ? '' : <Chip t="inactiva" c={COL.gris} />)],
-        ]} /></div>
-      )}
-      {edit && <FormOficina inicial={edit} puedeEditar={edita(edit.id ? edit : null)} onCerrar={() => setEdit(null)} onBorrar={() => { setBorrar(edit); setEdit(null); }} sesion={sesion} />}
-      {borrar && <Confirmar titulo="Eliminar" peligro si="Eliminar" texto={'Se elimina "' + borrar.nombre + '" y su produccion registrada. Si solo dejo de funcionar, mejor desactivala.'} onNo={() => setBorrar(null)} onSi={async () => { await ejecutar(() => eliminarOficina(borrar.id), 'Eliminada'); setBorrar(null); }} />}
+      <div className="fila tabs"><button className={ver === 'oficinas' ? 'on' : ''} onClick={() => setVer('oficinas')}>Oficinas</button><button className={ver === 'brigadas' ? 'on' : ''} onClick={() => setVer('brigadas')}>Solo brigadas</button>
+        {crea && ver === 'oficinas' && <button className="btn" onClick={() => setNueva(true)}>Nueva oficina</button>}
+        {ver === 'brigadas' && <Link className="btn" to="/brigadas">Crear o gestionar brigadas</Link>}
+      </div>
+      {nueva && <EditarOficina depFijo={pf.nacional ? '' : pf.dep} por={pf.persona.nombre} onCerrar={() => setNueva(false)} />}
+      {ver === 'brigadas' && <div className="card"><Tabla filas={brig} cols={[['Brigada', (x) => x.nombre], ['Departamento', (x) => DEPTOS[x.dep]], ['Lugar', (x) => x.lugar], ['Desde', (x) => x.desde], ['Hasta', (x) => x.hasta], ['Operadores', (x) => comisionadosDe(x.id).length], ['Estado', (x) => <Chip t={x.estado === 'Activa' && x.hasta >= hoy() ? 'Activa' : 'Cerrada'} c={x.estado === 'Activa' && x.hasta >= hoy() ? COL.verde : COL.gris} />]]} /></div>}
+      {ver === 'oficinas' && <><p className="sub">Produccion del {f}. Filtre por nombre, departamento, tipo, estado o documento.</p>
+      <div className="fila form" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 200px))', alignItems: 'end' }}>
+        <label>Buscar oficina<input value={b} onChange={e => setB(e.target.value)} placeholder="Nombre" /></label>
+        <label>Departamento<Select value={dep} onChange={e => setDep(e.target.value)}><option value="">Todos</option>{DEPARTAMENTOS.map(d => <option key={d} value={d}>{d}</option>)}</Select></label>
+        <label>Tipo de oficina<Select value={tipo} onChange={e => setTipo(e.target.value)}><option value="">Todos</option>{TIPOS.map(t => <option key={t} value={t}>{t}</option>)}</Select></label>
+        <label>Estado<Select value={est} onChange={e => setEst(e.target.value)}><option value="">Todos</option><option>Alto</option><option>Medio</option><option>Bajo</option></Select></label>
+        <label>Documento emitido<Select value={doc} onChange={e => setDoc(e.target.value)}><option value="">Cualquiera</option><option value="ci">Con CI</option><option value="cie">Con CIE</option><option value="lc">Con LC</option></Select></label>
+        <label>Ordenar por<Select value={ord} onChange={e => setOrd(e.target.value)}><option value="nombre">Nombre</option><option value="produccion">Total</option><option value="ci">CI</option><option value="cie">CIE</option><option value="lc">LC</option><option value="cumplimiento">Cumplimiento</option></Select></label>
+        <div><button className="btn sec" onClick={limpiar}>Limpiar filtros</button></div>
+      </div>
+      <div className="kpis">
+        <div className="card kpi"><b>{filas.length}</b><span>de {todas.length} oficinas</span></div>
+        <div className="card kpi"><b>{sum('produccion').toLocaleString()}</b><span>Total emitido</span></div>
+        <div className="card kpi"><b>{sum('ci').toLocaleString()}</b><span>CI</span></div>
+        <div className="card kpi"><b>{sum('cie').toLocaleString()}</b><span>CIE</span></div>
+        <div className="card kpi"><b>{sum('lc').toLocaleString()}</b><span>LC</span></div>
+      </div>
+      <div className="card" style={{ overflowX: 'auto' }}><Pag><table>
+        <thead><tr><th>Oficina</th><th>Dpto.</th><th>Tipo</th><th>Total</th><th>CI</th><th>CIE</th><th>LC</th><th>Meta</th><th>%</th><th>Estado</th></tr></thead>
+        <tbody>{filas.map(o => <tr key={o.id}><td><Link className="lnk" to={'/oficinas/' + o.id}>{o.nombre}</Link></td><td>{o.departamento}</td><td>{o.tipo}</td><td><b>{o.produccion}</b></td><td>{o.ci}</td><td>{o.cie}</td><td>{o.lc}</td><td>{o.meta}</td><td>{o.cumplimiento}%</td><td><span className={'tag ' + estado(o.cumplimiento)}>{estado(o.cumplimiento)}</span></td></tr>)}
+        {!filas.length && <tr><td colSpan="10">Sin resultados con estos filtros.</td></tr>}</tbody>
+      </table></Pag></div>
+      </>}
     </div>
-  );
-}
-
-export function FormOficina({ inicial, puedeEditar, onCerrar, onBorrar, sesion }) {
-  const [o, setO] = useState({ ...inicial, lat: inicial.lat ?? '', lng: inicial.lng ?? '', pais: inicial.dep === 'EXT' ? inicial.pais : '' });
-  const [ejecutar, ocupado] = useAccion();
-  const set = (k, v) => setO((x) => ({ ...x, [k]: v }));
-  const punto = o.lat !== '' && o.lng !== '' && !Number.isNaN(Number(o.lat)) ? { lat: Number(o.lat), lng: Number(o.lng) } : null;
-  const alternar = (t) => set('habilitados', o.habilitados.includes(t) ? o.habilitados.filter((x) => x !== t) : [...o.habilitados, t]);
-  const guardar = async () => { const r = await ejecutar(() => guardarOficina(o), 'Guardada'); if (r) onCerrar(); };
-  const ro = !puedeEditar;
-  return (
-    <Modal titulo={inicial.id ? (ro ? 'Ficha de la oficina' : 'Editar oficina o brigada') : 'Nueva oficina o brigada'} onCerrar={onCerrar} ancho={760}
-      pie={<>{inicial.id && !ro && <button className="peligro" style={{ marginRight: 'auto' }} onClick={onBorrar}>Eliminar</button>}<button className="sec" onClick={onCerrar}>{ro ? 'Cerrar' : 'Cancelar'}</button>{!ro && <button disabled={ocupado} onClick={guardar}>Guardar</button>}</>}>
-      {ro && <Aviso tipo="info">Con tu puesto solo puedes ver esta ficha.</Aviso>}
-      <div className="form">
-        <label className="todo">Nombre<input disabled={ro} value={o.nombre} onChange={(e) => set('nombre', e.target.value)} /></label>
-        <label>Tipo<select disabled={ro} value={o.tipo} onChange={(e) => set('tipo', e.target.value)}><option value="oficina">Oficina</option><option value="brigada">Brigada movil</option></select></label>
-        <label>Departamento<select disabled={ro || (sesion.rol === 'departamental' && !inicial.id)} value={o.dep} onChange={(e) => { set('dep', e.target.value); if (!inicial.id) set('habilitados', e.target.value === 'EXT' ? HABILITADOS_EXT : HABILITADOS_BASE); }}><OpcionesDep />{sesion.rol === 'departamental' && <></>}</select></label>
-        {o.dep === 'EXT' && <label>Pais<input disabled={ro} value={o.pais} onChange={(e) => set('pais', e.target.value)} /></label>}
-        <label className="todo">Direccion<input disabled={ro} value={o.direccion || ''} onChange={(e) => set('direccion', e.target.value)} /></label>
-        <label>Latitud<input disabled={ro} value={o.lat} onChange={(e) => set('lat', e.target.value)} placeholder="-16.5" /></label>
-        <label>Longitud<input disabled={ro} value={o.lng} onChange={(e) => set('lng', e.target.value)} placeholder="-68.13" /></label>
-        <label className="fila"><input disabled={ro} type="checkbox" checked={o.principal} onChange={(e) => set('principal', e.target.checked)} />Oficina principal</label>
-        <label className="fila"><input disabled={ro} type="checkbox" checked={o.activa} onChange={(e) => set('activa', e.target.checked)} />Activa</label>
-      </div>
-      {!ro && <p className="mut" style={{ margin: '10px 0 4px' }}>Haz clic en el mapa para marcar la ubicacion exacta.</p>}
-      <Mapa bajo oficinas={inicial.id ? [{ ...inicial, lat: null }] : []} punto={punto} onPunto={ro ? undefined : ({ lat, lng }) => { set('lat', lat); set('lng', lng); }} />
-      <h3 style={{ marginTop: 14 }}>Produccion que sus operadores pueden declarar</h3>
-      <div className="acciones">{CLAVES_TIPOS.map((t) => <label key={t} className="fila"><input disabled={ro} type="checkbox" checked={o.habilitados.includes(t)} onChange={() => alternar(t)} />{TIPOS_PROD[t].corto}</label>)}</div>
-    </Modal>
   );
 }
