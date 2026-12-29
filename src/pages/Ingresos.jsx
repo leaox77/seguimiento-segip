@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { TIPOS, ESTADOS_PROD, tiposDe, getParams, hoy, sumarDias, produccionDe, enviarProduccion, revisarProduccion, subsanarProduccion, reporteDia, consolidar, registroVacio, totalReg, totalTipo, nombreDe, oficina, st, puede, operadoresDe, comisionDe } from '../operaciones/store';
 import { DEPTOS } from '../operaciones/catalogo';
 import { useOps, useActor, conActor, Modal, Tabs, Chip, COL, Kpi, Desplegable, Tabla, Mensaje, useMensaje, Encabezado, descargarCSV } from '../operaciones/ui';
+import ProduccionCero from '../operaciones/cero';
 
 const colorEstado = { enviado: COL.azul, observado: COL.rojo, aprobado: COL.verde, consolidado: COL.morado };
 const ETQ = { nuevo: 'Nuevo', renovado: 'Renovado', duplicado: 'Duplicado', ascenso: 'Ascenso', ci: 'Cedula digital', lc: 'Licencia digital', digital: 'Certificacion digital', datos: 'Certificacion de datos', primera: 'Primera vez', actualizacion: 'Actualizacion' };
@@ -170,7 +171,7 @@ function Produccion() {
       <Encabezado t="Ingresos de operaciones" sub="El operador sube su total del dia, el responsable de oficina lo aprueba o lo devuelve, y el reporte final se suma solo." />
       <Tabs val={t} set={setTab} op={[esOp && ['mia', 'Mi produccion'], revisa && ['revisar', 'Revisar y aprobar'], revisa && ['reporte', 'Reporte final del dia']]} />
       {t === 'mia' && esOp && <MiProduccion pf={pf} />}
-      {t === 'revisar' && revisa && <Revisar pf={pf} />}
+      {t === 'revisar' && revisa && <><Revisar pf={pf} /><ProduccionCero /></>}
       {t === 'reporte' && revisa && <ReporteFinal pf={pf} />}
       {!esOp && !revisa && <p className="ops-mut">Tu puesto solo puede ver el tablero de produccion.</p>}
     </div>

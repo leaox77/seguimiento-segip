@@ -37,7 +37,7 @@
 .ops-tabla td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
 .ops-tabla input, .ops-tabla select { padding: 4px 6px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12px; width: 100%; box-sizing: border-box; }
 .ops-pager { display: flex; justify-content: flex-end; gap: 10px; align-items: center; padding-top: 8px; font-size: 12px; }
-.ops-pager button { border: 1px solid #d1d5db; background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.ops-pager button { border: 1px solid #d1d5db; background: #fff; color: #0f2a43; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
 .ops-barra { height: 8px; background: #eef2f7; border-radius: 99px; overflow: hidden; min-width: 80px; }
 .ops-barra span { display: block; height: 100%; border-radius: 99px; transition: width 400ms cubic-bezier(.2, .8, .2, 1); }
 .ops-alarma { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fff4e8; border: 1px solid #F18624; border-left: 5px solid #F18624; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; animation: ops-pulso 2s ease-in-out 3; }

@@ -14,7 +14,7 @@ import OpsProduccion from './pages/Ingresos';
 import OpsRed from './pages/Mapa';
 import OpsPersonal from './pages/Personal';
 import OpsBrigadas from './pages/Brigadas';
-import OpsConfigOps from './pages/Configuracion';
+import OpsConfigOps from './operaciones/configuracion';
 import Operadores from './pages/Operadores';
 import OperadorDetalle from './pages/OperadorDetalle';
 export default function App() {

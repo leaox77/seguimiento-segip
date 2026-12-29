@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { resumenOperadores, estado, getOficinas, DEPARTAMENTOS } from '../lib/datos';
 import { useOps, Modal } from '../operaciones/ui';
-import { actorActual, puede, guardarOperador, bajaOperador } from '../operaciones/store';
+import { actorActual, puede, guardarOperador, bajaOperador, st, totalReg } from '../operaciones/store';
 import '../operaciones/ops.css';
+import OtrosTramites from '../operaciones/otros';
 const q = (s) => String(s || '').toLowerCase();
 export default function Operadores() {
   useOps();
@@ -13,6 +14,11 @@ export default function Operadores() {
   const [ed, setEd] = useState(null); const [baja, setBaja] = useState(null); const [err, setErr] = useState('');
   const abrir = (o) => { setErr(''); setEd(o ? { id: o.id, nombre: o.nombre, ci: o.carnet || '', oficinaId: o.oficinaId } : { nombre: '', ci: '', oficinaId: '' }); };
   const guardar = () => { const e = guardarOperador(ed.id, ed); if (e) setErr(e); else setEd(null); };
+  const enBrigada = (id) => {
+    const por = new Map();
+    st().produccion.filter((r) => r.personaId === id && r.brigadaId).forEach((r) => por.set(r.brigadaId, (por.get(r.brigadaId) || 0) + totalReg(r)));
+    return [...por].map(([b, n]) => ((st().brigadas.find((x) => x.id === b) || {}).nombre || 'Brigada') + ': ' + n).join(', ') || '-';
+  };
   const ofs = getOficinas(); const depDe = {}; ofs.forEach(o => { depDe[o.id] = o.departamento; });
   const todos = resumenOperadores();
   const [b, setB] = useState(''); const [dep, setDep] = useState(''); const [of, setOf] = useState('');
@@ -54,10 +60,11 @@ export default function Operadores() {
         <div className="card kpi"><b>{sum('lc').toLocaleString()}</b><span>LC</span></div>
       </div>
       <div className="card" style={{ overflowX: 'auto' }}><Pag><table>
-        <thead><tr><th>Operador</th><th>CI</th><th>Oficina</th><th>Dias</th><th>Total</th><th>CI</th><th>CIE</th><th>LC</th><th>Promedio/dia</th><th>%</th><th>Estado</th>{edita && <th />}</tr></thead>
-        <tbody>{filas.map(o => <tr key={o.id}><td><Link className="lnk" to={'/operadores/' + o.id}>{o.nombre}</Link></td><td>{o.carnet || '-'}</td><td>{o.oficina}</td><td>{o.dias}</td><td><b>{o.total}</b></td><td>{o.ci}</td><td>{o.cie}</td><td>{o.lc}</td><td>{o.promedio}</td><td>{o.cumplimiento}%</td><td><span className={'tag ' + estado(o.cumplimiento)}>{estado(o.cumplimiento)}</span></td>{edita && <td style={{ whiteSpace: 'nowrap' }}><button className="btn sec chico" onClick={() => abrir(o)}>Editar</button> <button className="btn sec chico" onClick={() => setBaja(o)}>Eliminar</button></td>}</tr>)}
-        {!filas.length && <tr><td colSpan="12">Sin resultados con estos filtros.</td></tr>}</tbody>
+        <thead><tr><th>Operador</th><th>CI</th><th>Oficina</th><th>Produccion en brigada</th><th>Dias</th><th>Total</th><th>CI</th><th>CIE</th><th>LC</th><th>Promedio/dia</th><th>%</th><th>Estado</th>{edita && <th />}</tr></thead>
+        <tbody>{filas.map(o => <tr key={o.id}><td><Link className="lnk" to={'/operadores/' + o.id}>{o.nombre}</Link></td><td>{o.carnet || '-'}</td><td>{o.oficina}</td><td>{enBrigada(o.id)}</td><td>{o.dias}</td><td><b>{o.total}</b></td><td>{o.ci}</td><td>{o.cie}</td><td>{o.lc}</td><td>{o.promedio}</td><td>{o.cumplimiento}%</td><td><span className={'tag ' + estado(o.cumplimiento)}>{estado(o.cumplimiento)}</span></td>{edita && <td style={{ whiteSpace: 'nowrap' }}><button className="btn sec chico" onClick={() => abrir(o)}>Editar</button> <button className="btn sec chico" onClick={() => setBaja(o)}>Eliminar</button></td>}</tr>)}
+        {!filas.length && <tr><td colSpan="13">Sin resultados con estos filtros.</td></tr>}</tbody>
       </table></Pag></div>
+      <OtrosTramites oficinaIds={[...new Set(filas.map((o) => o.oficinaId))]} por="operador" />
     </div>
   );
 }

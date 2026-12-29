@@ -1,3 +1,4 @@
+import { NUBE } from './modoDatos.js';
 import { useSyncExternalStore } from 'react';
 
 const KEY = 'segip_parametros_v1';
@@ -19,7 +20,8 @@ const INDIC0 = [
 let ver = 0; let cache = null; let refTipos = null;
 const subs = new Set();
 const defecto = () => ({ _init: false, metaGlobal: { modo: 'operador', base: 60, porcentaje: 100, extra: 0 }, metasTipo: {}, metasOficina: {}, tipos: [], emision: { oficinas: {}, operadores: {} }, indicadores: INDIC0.map(x => ({ ...x })) });
-const persistir = () => { try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) { /* sin almacenamiento */ } };
+const persistir = () => { if (!NUBE) try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) { /* sin almacenamiento */ } };
+export function hidratarParametros(v) { const d = defecto(); cache = v ? { ...d, ...v, emision: { ...d.emision, ...(v.emision || {}) } } : d; ver++; }
 export function getParams() {
   if (cache) return cache;
   let s = null;

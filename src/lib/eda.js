@@ -1,3 +1,4 @@
+import { NUBE } from './modoDatos.js';
 import { useSyncExternalStore } from 'react';
 
 // Cajeros EDA (emision documental automatizada): sin operador, se identifican por su ubicacion.
@@ -6,10 +7,11 @@ const vacio = () => ({ tx: [], cargas: [] });
 let cache = null; let ver = 0; const subs = new Set();
 export function getEDA() {
   if (cache) return cache;
+  if (NUBE) return (cache = vacio());
   try { cache = JSON.parse(localStorage.getItem(KEY) || 'null') || ejemplo(); } catch (e) { cache = ejemplo(); }
   return cache;
 }
-const persistir = () => { try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) { /* sin almacenamiento */ } ver++; subs.forEach(f => f()); };
+const persistir = () => { if (!NUBE) try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) { /* sin almacenamiento */ } ver++; subs.forEach(f => f()); };
 export const alCambiarEDA = f => { subs.add(f); return () => subs.delete(f); };
 export const versionEDA = () => ver;
 export function useEDA() { useSyncExternalStore(alCambiarEDA, versionEDA); return getEDA(); }
@@ -51,6 +53,8 @@ export function parseEDA(hojas) {
 }
 
 const clave = t => t.trans || [t.doc, t.cedula, t.fecha, t.hora].join('|');
+export const claveEDA = clave;
+export function hidratarEDA(d) { cache = { tx: d.tx || [], cargas: d.cargas || [] }; ver++; }
 export function cargarEDA(tx, archivo) {
   const E = getEDA(); const ya = new Set(E.tx.map(clave)); let nuevas = 0; let repetidas = 0;
   tx.forEach(t => { if (ya.has(clave(t))) { repetidas++; } else { ya.add(clave(t)); E.tx.push(t); nuevas++; } });

@@ -2,6 +2,7 @@
 import { st, transaccion, TIPOS, hoy } from '../../operaciones/store.js';
 import { DEPTOS } from '../../operaciones/catalogo.js';
 import { cargarEDA } from '../eda.js';
+import { NUBE } from '../modoDatos.js';
 import { norm, nombreBonito } from './util.js';
 import { crearBuscador } from './importador.js';
 
@@ -26,7 +27,7 @@ export function confirmar({ archivo, resolucion, decisiones }) {
   if (resolucion.eda.length) eda = cargarEDA(resolucion.eda.map((e) => {
     const seg = (h) => { const m = /^(\d+):(\d+):?(\d*)/.exec(h || ''); return m ? +m[1] * 3600 + +m[2] * 60 + +(m[3] || 0) : null; };
     const a = seg(e.hora_inicio), b = seg(e.hora_fin);
-    return { doc: e.documento, depto: e.depto || 'SIN DEPARTAMENTO', oficina: e.regional || e.cajero, operador: [e.cajero, e.modulo].filter(Boolean).join(' '), fecha: e.fecha, hora: (e.hora_inicio || '').slice(0, 5), dur: a != null && b != null && b >= a && b - a <= 3600 ? b - a : null, tramite: e.tipo_tramite || 'SIN TIPO', categoria: e.categoria, cedula: e.cedula, trans: e.nro_tramite };
+    return { doc: e.documento, depto: e.depto || 'SIN DEPARTAMENTO', oficina: e.regional || e.cajero, operador: [e.cajero, e.modulo].filter(Boolean).join(' '), fecha: e.fecha, hora: (e.hora_inicio || '').slice(0, 5), dur: a != null && b != null && b >= a && b - a <= 3600 ? b - a : null, tramite: e.tipo_tramite || 'SIN TIPO', categoria: e.categoria, cedula: e.cedula, trans: e.nro_tramite, boleta: e.nro_tramite, valorada: e.valorada, serie: e.serie, regional: e.regional, modulo: e.modulo };
   }), archivo);
 
   let oficinasNuevas = 0, personasNuevas = 0, registros = 0;
@@ -36,7 +37,7 @@ export function confirmar({ archivo, resolucion, decisiones }) {
       const d = decisiones['o:' + o.clave]; if (!d) continue;
       if (d.accion === 'crear') {
         const ext = norm(o.pais) && norm(o.pais) !== 'BOLIVIA';
-        const id = Math.max(0, ...s.oficinas.map((x) => x.id)) + 1;
+        const id = NUBE ? nid() : Math.max(0, ...s.oficinas.map((x) => x.id)) + 1;
         s.oficinas.push({ id, nombre: nombreBonito(o.texto), dep: ext ? 'EXT' : codDep(o.dep) || 'LP', pais: ext ? nombreBonito(o.pais) : 'Bolivia', lat: null, lng: null, principal: false, activa: true, direcciones: [], habilitados: ['LC', 'CI', 'CIE', 'DIG', 'CERT', 'BIOM'], alias: [norm(o.texto)], porValidar: true });
         nOf[o.clave] = id; oficinasNuevas++;
       } else { const x = s.oficinas.find((i) => i.id === d.id); if (x) x.alias = [...new Set([...(x.alias || []), norm(o.texto)])]; }
