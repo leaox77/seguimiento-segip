@@ -6,10 +6,7 @@
   "scripts": {
     "dev": "vite --port 3200 --open",
     "build": "vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "muestras": "node scripts/generar-muestras.mjs",
-    "seed": "node scripts/generar-seed.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
@@ -17,7 +14,8 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^6.26.0",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.2.0",

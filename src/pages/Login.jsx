@@ -1,38 +1,35 @@
-import { useState } from 'react';
-import { DEPTOS } from '../lib/catalogo.js';
-import { modoDatos } from '../data/index.js';
+import logoImg from '../assets/segip-logo.png';
+import IngresoOps from '../operaciones/ingreso';
+import { Icon } from '../components/ui';
 
-// Ingreso de demostracion: se elige con que puesto probar. Con Supabase aqui va el inicio de sesion real.
-const ROLES = [
-  ['dno', 'Director Nacional de Operaciones', 'Ve todo el pais, crea y edita operadores, oficinas y configuracion'],
-  ['director', 'Director departamental', 'Administra operadores y oficinas de su departamento'],
-  ['resp_oficina', 'Responsable de oficina', 'Registra y revisa la produccion de su oficina'],
-  ['operador', 'Operador', 'Declara su produccion diaria y ve la suya'],
-];
-
-export default function Login({ base, entrar }) {
-  const [puesto, setPuesto] = useState('');
-  const [dep, setDep] = useState('');
-  const [q, setQ] = useState('');
-  const ofi = new Map(base.oficinas.map((o) => [o.id, o]));
-  const per = new Map(base.personas.map((p) => [p.id, p]));
-  const candidatas = puesto ? base.asignaciones.filter((a) => a.vigente && a.puesto === puesto && (!dep || a.dep === dep) && (!q || (per.get(a.persona_id) || {}).nombre.includes(q.toUpperCase()) || ((ofi.get(a.oficina_id) || {}).nombre || '').toUpperCase().includes(q.toUpperCase()))) : [];
+export default function Login() {
   return (
     <div className="login">
-      <div className="tarjeta">
-        <img src="./segip-logo.png" alt="SEGIP" />
-        <h1 style={{ textAlign: 'center' }}>Control de operaciones</h1>
-        <p className="sub" style={{ textAlign: 'center' }}>Modo {modoDatos}: los datos son de prueba. Elige con que puesto quieres entrar.</p>
-        {!puesto ? ROLES.map(([k, t, d]) => <button key={k} className="opcion-rol" onClick={() => setPuesto(k)}>{t}<small>{d}</small></button>) : (
-          <>
-            <p><button className="enlace" onClick={() => { setPuesto(''); setDep(''); setQ(''); }}>&larr; otro puesto</button></p>
-            {puesto !== 'dno' && <div className="filtros"><label>Departamento<select value={dep} onChange={(e) => setDep(e.target.value)}><option value="">Todos</option>{Object.entries(DEPTOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label><label className="ancho">Buscar<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre u oficina" /></label></div>}
-            <div style={{ maxHeight: 320, overflow: 'auto' }}>
-              {candidatas.slice(0, 60).map((a) => <button key={a.id} className="opcion-rol" onClick={() => entrar(a.persona_id, a.id)}>{(per.get(a.persona_id) || {}).nombre}<small>{a.oficina_id ? (ofi.get(a.oficina_id) || {}).nombre + ' · ' : ''}{DEPTOS[a.dep] || 'Nacional'}</small></button>)}
-              {!candidatas.length && <p className="sub">No hay personas con ese puesto.</p>}
-            </div>
-          </>
-        )}
+      <div className="login-izq">
+        <div className="marca"><div className="logo-pad"><img src={logoImg} alt="SEGIP" /></div></div>
+        <div className="login-med">
+          <div className="eyebrow eyeb-claro"><i />Gestión operativa · Bolivia</div>
+          <h1>Control de oficinas SEGIP</h1>
+          <p>Supervisa la emisión de documentos, la productividad y el reporte diario de la red de oficinas.</p>
+          <svg className="deco" viewBox="0 0 340 190" fill="none" stroke="#fff">
+            <rect x="6" y="6" width="328" height="178" rx="26" strokeOpacity=".06" />
+            <rect x="26" y="22" width="288" height="146" rx="22" strokeOpacity=".08" />
+            <rect x="46" y="38" width="248" height="114" rx="18" strokeOpacity=".11" />
+            <rect x="66" y="54" width="208" height="82" rx="14" strokeOpacity=".15" />
+            <rect x="140" y="62" width="60" height="66" rx="12" fill="#1c4a74" strokeOpacity=".4" />
+            <g transform="translate(155 80) scale(1.25)" stroke="#cfe2f3" strokeWidth="1.4"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M6 10h4 M6 14h7 M15 10h3" /></g>
+            <path d="M10 120v40a8 8 0 0 0 8 8h60" stroke="#F18624" strokeWidth="2" strokeOpacity=".9" />
+          </svg>
+        </div>
+        <div className="pie-izq"><i />Estado Plurinacional de Bolivia</div>
+      </div>
+      <div className="login-der">
+        <div className="login-form">
+          <div className="eyebrow"><Icon n="shield" s={14} />Acceso institucional</div>
+          <h1>Iniciar sesión</h1>
+        <IngresoOps />
+          <div className="nota-pie"><Icon n="shield" s={13} />Solo para personal autorizado del SEGIP</div>
+        </div>
       </div>
     </div>
   );
