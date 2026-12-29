@@ -1,0 +1,28 @@
+{
+  "name": "segip-ops",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3200 --open",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "muestras": "node scripts/generar-muestras.mjs",
+    "seed": "node scripts/generar-seed.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "leaflet": "^1.9.4",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.26.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "vite": "^5.4.0",
+    "vitest": "^2.0.0"
+  }
+}
