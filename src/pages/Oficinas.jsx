@@ -8,6 +8,7 @@ import { actorActual, puede, brigadas, comisionadosDe, oficinas as todasOfs, hoy
 import { DEPTOS } from '../operaciones/catalogo';
 import EditarOficina from '../operaciones/editarOficina';
 import '../operaciones/ops.css';
+import OtrosTramites from '../operaciones/otros';
 const q = (s) => String(s || '').toLowerCase();
 export default function Oficinas() {
   useOps();
@@ -59,6 +60,7 @@ export default function Oficinas() {
         <tbody>{filas.map(o => <tr key={o.id}><td><Link className="lnk" to={'/oficinas/' + o.id}>{o.nombre}</Link></td><td>{o.departamento}</td><td>{o.tipo}</td><td><b>{o.produccion}</b></td><td>{o.ci}</td><td>{o.cie}</td><td>{o.lc}</td><td>{o.meta}</td><td>{o.cumplimiento}%</td><td><span className={'tag ' + estado(o.cumplimiento)}>{estado(o.cumplimiento)}</span></td></tr>)}
         {!filas.length && <tr><td colSpan="10">Sin resultados con estos filtros.</td></tr>}</tbody>
       </table></Pag></div>
+      <OtrosTramites oficinaIds={filas.map((o) => o.id)} />
       </>}
     </div>
   );

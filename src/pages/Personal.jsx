@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PUESTOS, ORDEN_PUESTO, ACCESOS, puestosAsignables, quienTrabajo, nuevaAsignacion, cerrarAsignacion, asignacionesDe, asignacionesVigentes, oficina, oficinas, nombreDe, hoy, sumarDias, st, puede, persona } from '../operaciones/store';
+import { PUESTOS, ORDEN_PUESTO, ACCESOS, puestosAsignables, quienTrabajo, nuevaAsignacion, cerrarAsignacion, editarAsignacion, asignacionesDe, asignacionesVigentes, oficina, oficinas, nombreDe, hoy, sumarDias, st, puede, persona } from '../operaciones/store';
 import { DEPTOS } from '../operaciones/catalogo';
 import Memorandos from '../operaciones/memorandos';
 import { useOps, useActor, conActor, Modal, Tabs, Chip, COL, Desplegable, Tabla, Mensaje, useMensaje, Encabezado, FiltroAmbito, useFiltro, ambitoDe } from '../operaciones/ui';
@@ -66,6 +66,8 @@ function Gestionar({ pf }) {
   const [q, setQ] = useState('');
   const [verId, setVerId] = useState('');
   const [cerrar, setCerrar] = useState(null);
+  const [ed, setEd] = useState(null);
+  const nivelEd = ed && (ACCESOS[ed.puesto] || {}).nivel;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const ofsPermitidas = oficinas().filter((o) => pf.nacional || pf.oficinaIds.includes(o.id));
   const deps = [...new Set(ofsPermitidas.map((o) => o.dep))];
@@ -90,7 +92,7 @@ function Gestionar({ pf }) {
       {ver && <div className="ops-card">
         <b>Historial de {ver.nombre}</b>
         <Tabla filas={asignacionesDe(ver.id)} clave={(a) => a.id} cols={[['Puesto', (a) => <Chip t={nombrePuesto(a.puesto)} c={colorPuesto[a.puesto]} />], ['Lugar', (a) => a.oficinaId ? oficina(a.oficinaId).nombre : DEPTOS[a.dep] || 'Nacional'], ['Desde', (a) => a.desde], ['Hasta', (a) => a.hasta || 'vigente'],
-          ['', (a) => a.hasta ? '-' : <button className="btn chico sec" onClick={() => setCerrar({ id: a.id, fecha: hoy(), puesto: nombrePuesto(a.puesto) })}>Cerrar puesto</button>]]} />
+          ['', (a) => <>{a.puesto !== 'comision_brigada' && <button className="btn chico sec" onClick={() => setEd({ id: a.id, puesto: a.puesto, dep: a.dep || '', oficinaId: a.oficinaId || '', desde: a.desde, hasta: a.hasta || '' })}>Editar</button>} {!a.hasta && <button className="btn chico sec" onClick={() => setCerrar({ id: a.id, fecha: hoy(), puesto: nombrePuesto(a.puesto) })}>Cerrar puesto</button>}</>]]} />
       </div>}
       {ver && <Memorandos key={ver.id} personaId={ver.id} edita />}
       <Modal abierto={alta} titulo="Nueva asignacion" onCerrar={() => setAlta(false)} pie={<><button className="btn sec" onClick={() => setAlta(false)}>Cancelar</button><button className="btn" onClick={() => { const e = nuevaAsignacion(f); avisar(e, 'Asignacion registrada'); if (!e) { setAlta(false); if (f.personaId) setVerId(f.personaId); } else setQAlta(qAlta); }}>Guardar asignacion</button></>}>
@@ -106,6 +108,17 @@ function Gestionar({ pf }) {
           <label>Hasta (vacio = vigente)<input type="date" value={f.hasta} onChange={set('hasta')} /></label>
         </div>
         <p className="ops-mut">Para un traslado: cierra el puesto actual con fecha fin y crea la nueva asignacion en la otra oficina. Asi el historico sabe quien trabajo donde cada dia.</p>
+        <Mensaje m={m} />
+      </Modal>
+      <Modal abierto={!!ed} titulo="Editar puesto" onCerrar={() => setEd(null)} pie={<><button className="btn sec" onClick={() => setEd(null)}>Cancelar</button><button className="btn" onClick={() => { const e = editarAsignacion(ed.id, ed); avisar(e, 'Puesto actualizado'); if (!e) setEd(null); }}>Guardar</button></>}>
+        {ed && <div className="ops-form">
+          <label>Puesto<select value={ed.puesto} onChange={(e) => setEd({ ...ed, puesto: e.target.value })}>{puestosAsignables(pf).map((p) => <option key={p} value={p}>{PUESTOS[p]}</option>)}</select></label>
+          {(nivelEd === 'Departamental' || nivelEd === 'Oficina') && <label>Departamento<select value={ed.dep} onChange={(e) => setEd({ ...ed, dep: e.target.value, oficinaId: '' })}><option value="">Elige</option>{deps.map((d) => <option key={d} value={d}>{DEPTOS[d]}</option>)}</select></label>}
+          {nivelEd === 'Oficina' && <label>Oficina<select value={ed.oficinaId} onChange={(e) => setEd({ ...ed, oficinaId: e.target.value })}><option value="">Elige</option>{ofsPermitidas.filter((o) => o.dep === ed.dep).map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}</select></label>}
+          <label>Desde<input type="date" value={ed.desde} onChange={(e) => setEd({ ...ed, desde: e.target.value })} /></label>
+          <label>Hasta (vacio = vigente)<input type="date" value={ed.hasta} onChange={(e) => setEd({ ...ed, hasta: e.target.value })} /></label>
+          <p className="ops-mut ancho">Usa esto para corregir un registro. Si la persona se traslada, cierra el puesto y crea uno nuevo para conservar el historial.</p>
+        </div>}
         <Mensaje m={m} />
       </Modal>
       <Modal abierto={!!cerrar} titulo="Cerrar puesto" onCerrar={() => setCerrar(null)} ancho={420} pie={<><button className="btn sec" onClick={() => setCerrar(null)}>Cancelar</button><button className="btn peligro" onClick={() => { const e = cerrarAsignacion(cerrar.id, cerrar.fecha); avisar(e, 'Asignacion cerrada'); if (!e) setCerrar(null); }}>Cerrar puesto</button></>}>

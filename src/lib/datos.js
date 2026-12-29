@@ -1,3 +1,4 @@
+import { NUBE } from './modoDatos.js';
 // Vista de oficinas, operadores y produccion para Panel, Oficinas, Operadores, Historico y Catalogo.
 // Todo sale del mismo almacen (operaciones/store.js): lo que se crea o carga se ve en todas las pantallas.
 import { metaPorOperador, umbralesEstado, asegurarTipos, versionParams } from './parametros';
@@ -102,9 +103,21 @@ export function resumenOperadores(oficinaId) {
   });
 }
 export const mensualFiltrado = (f) => { const ids = filtra(f); return db().mensual.filter((r) => ids.has(r.oficinaId) && (!f.desde || r.anio >= Number(f.desde)) && (!f.hasta || r.anio <= Number(f.hasta))); };
+// con Supabase el historico sale solo de la produccion registrada
+function mensualReal(f) {
+  const m = new Map();
+  const ids = new Set(mensualFiltrado(f).map((r) => r.oficinaId));
+  db().produccion.forEach((p) => {
+    if (!ids.has(p.oficinaId)) return;
+    const anio = Number(p.fecha.slice(0, 4)), mes = Number(p.fecha.slice(5, 7)), k = anio + '-' + mes + '-' + p.oficinaId;
+    const x = m.get(k) || { anio, mes, oficinaId: p.oficinaId, produccion: 0, ops: new Set() };
+    x.produccion += f.doc ? p[f.doc] || 0 : p.ci + p.cie + p.lc; x.ops.add(p.operadorId); m.set(k, x);
+  });
+  return [...m.values()].map(({ ops, ...x }) => ({ ...x, operadores: ops.size }));
+}
 export function serieHistorica(f, agrupar) {
   const g = {}, meta = metas();
-  for (const r of mensualFiltrado(f)) {
+  for (const r of NUBE ? mensualReal(f) : mensualFiltrado(f)) {
     const k = agrupar === 'mes' ? r.anio + '-' + String(r.mes).padStart(2, '0') : String(r.anio);
     const x = g[k] || (g[k] = { periodo: k, produccion: 0, meta: 0, opMeses: 0, _of: new Set() });
     x.produccion += r.produccion; x.meta += r.operadores * meta(r.oficinaId) * 20; x.opMeses += r.operadores; x._of.add(r.oficinaId);

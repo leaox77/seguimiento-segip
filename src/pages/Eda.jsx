@@ -63,8 +63,8 @@ export default function Eda() {
       </div>
       {sel && <Modal titulo={sel.oficina} sub={sel.depto + (sel.codigos.length ? ' - ' + sel.codigos.join(', ') : '')} onClose={() => setSel(null)} ancho={760}>
         <p className="sub">{delSel.length} emisiones. CI {delSel.filter(t => t.doc === 'CI').length} - LC {delSel.filter(t => t.doc === 'LC').length} - tiempo promedio {fmtDur(sel.durProm)}</p>
-        <Pag><table><thead><tr><th>Fecha</th><th>Hora</th><th>Doc.</th><th>Tramite</th><th>Cat.</th><th>Duracion</th><th>Transaccion</th></tr></thead>
-          <tbody>{delSel.map((t, i) => <tr key={t.trans || i}><td>{t.fecha}</td><td>{t.hora}</td><td>{t.doc}</td><td>{t.tramite}</td><td>{t.categoria || '-'}</td><td>{fmtDur(t.dur)}</td><td>{t.trans}</td></tr>)}</tbody></table></Pag>
+        <Pag><table><thead><tr><th>Fecha</th><th>Hora</th><th>Doc.</th><th>Tramite</th><th>Cat.</th><th>Cedula</th><th>Valorada</th><th>Serie</th><th>Modulo</th><th>Duracion</th><th>Transaccion</th></tr></thead>
+          <tbody>{delSel.map((t, i) => <tr key={t.trans || i}><td>{t.fecha}</td><td>{t.hora}</td><td>{t.doc}</td><td>{t.tramite}</td><td>{t.categoria || '-'}</td><td>{t.cedula || '-'}</td><td>{t.valorada || '-'}</td><td>{t.serie || '-'}</td><td>{t.modulo || '-'}</td><td>{fmtDur(t.dur)}</td><td>{t.trans}</td></tr>)}</tbody></table></Pag>
       </Modal>}
     </div>
   );

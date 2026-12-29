@@ -1,6 +1,7 @@
 // Almacen del modulo de operaciones (oficinas, personal, asistencia, produccion, monitoreo, brigadas, material).
 // Hoy guarda en localStorage con datos de prueba generados; las funciones son la capa que luego se cambia por Supabase.
-import { DEPTOS, OFICINAS_BASE } from './catalogo';
+import { DEPTOS, OFICINAS_BASE } from './catalogo.js';
+import { NUBE, nuevoId } from '../lib/modoDatos.js';
 
 const KEY = 'ops_v3';
 const subs = new Set();
@@ -110,7 +111,7 @@ export const PARAMS_BASE = {
 // ---------- persistencia ----------
 function guardar() {
   version++;
-  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* sin espacio: sigue en memoria */ }
+  if (!NUBE) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* sin espacio: sigue en memoria */ }
   subs.forEach((f) => f());
 }
 function cargar() {
@@ -122,8 +123,36 @@ function cargar() {
 export const st = () => cargar();
 export const suscribir = (f) => { subs.add(f); return () => subs.delete(f); };
 export const versionOps = () => version;
-export function reiniciarDatos() { S = sembrar(hoy()); guardar(); }
-const nid = () => (S.seq = (S.seq || 1000) + 1);
+export function reiniciarDatos() { if (NUBE) return; S = sembrar(hoy()); guardar(); }
+const nid = () => (NUBE ? nuevoId() : (S.seq = (S.seq || 1000) + 1));
+
+// ---------- modo Supabase ----------
+const COLECCIONES = ['oficinas', 'personas', 'asignaciones', 'brigadas', 'produccion', 'memorandos', 'nacional', 'asistencias', 'monitoreo', 'material', 'documentos'];
+export function hidratar(datos) { S = { v: 1, ...Object.fromEntries(COLECCIONES.map((c) => [c, datos[c] || []])), params: datos.params || {} }; version++; }
+// base vacia: solo el catalogo de oficinas y un primer usuario administrador
+export function estadoInicial() {
+  const f = hoy(), id = nuevoId();
+  return {
+    oficinas: OFICINAS_BASE.map((o) => ({ ...o, activa: true, extranjeria: o.dep === 'EXT', direcciones: [], habilitados: o.dep === 'EXT' ? ['CI'] : Object.keys(TIPOS) })),
+    personas: [{ id, nombre: 'Administrador inicial', ci: '', genero: '' }],
+    asignaciones: [{ id: id + 1, personaId: id, puesto: 'dno', dep: null, oficinaId: null, desde: f, hasta: null }],
+    params: { ...PARAMS_BASE },
+  };
+}
+
+export function editarAsignacion(id, d) {
+  const a = st().asignaciones.find((x) => x.id === Number(id));
+  if (!a) return 'No existe';
+  const nivel = (ACCESOS[d.puesto] || {}).nivel;
+  if (!nivel) return 'Puesto no valido';
+  if (!d.desde) return 'Falta la fecha de inicio';
+  if (d.hasta && d.hasta < d.desde) return 'La fecha final es anterior a la inicial';
+  if (nivel === 'Oficina' && !d.oficinaId) return 'Elige la oficina';
+  if (nivel === 'Departamental' && !d.dep) return 'Elige el departamento';
+  const o = nivel === 'Oficina' ? oficina(d.oficinaId) : null;
+  Object.assign(a, { puesto: d.puesto, oficinaId: o ? o.id : null, dep: o ? o.dep : nivel === 'Departamental' ? d.dep : nivel === 'Exterior' ? 'EXT' : null, desde: d.desde, hasta: d.hasta || null });
+  guardar(); return null;
+}
 
 // ---------- datos de prueba ----------
 const NOMBRES = ['Rosa', 'Juan', 'Carmen', 'Luis', 'Ana', 'Marco', 'Lidia', 'Jorge', 'Paola', 'Edwin', 'Sonia', 'Ramiro', 'Gabriela', 'Hugo', 'Veronica', 'Wilber', 'Norma', 'Diego', 'Reyna', 'Erika', 'Ivan', 'Celia', 'Fabian', 'Julia'];
@@ -414,7 +443,7 @@ export function nuevaAsignacion({ personaId, nombre, ci, genero, puesto, dep, of
   if (nivel === 'Oficina' && !oficinaId) return 'Elige la oficina';
   if (nivel === 'Departamental' && !dep && !oficinaId) return 'Elige el departamento';
   let pid = Number(personaId);
-  if (!pid) { if (!nombre?.trim()) return 'Elige una persona o escribe el nombre'; pid = ++st().seq; st().personas.push({ id: pid, nombre: nombre.trim(), ci: ci || '', genero: genero || '' }); }
+  if (!pid) { if (!nombre?.trim()) return 'Elige una persona o escribe el nombre'; if (ci && st().personas.some((p) => p.ci === ci)) return 'Ya existe una persona con ese CI: buscala por su CI'; pid = nid(); st().personas.push({ id: pid, nombre: nombre.trim(), ci: ci || '', genero: genero || '' }); }
   const ofi = oficinaId ? oficina(oficinaId) : null;
   st().asignaciones.push({ id: nid(), personaId: pid, puesto, dep: ofi ? ofi.dep : nivel === 'Exterior' ? 'EXT' : nivel === 'Nacional' ? null : dep || null, oficinaId: ofi ? ofi.id : null, desde, hasta: hasta || null, ...(puesto === 'supervisor' ? { oficinas: (oficinasSup || []).map(Number) } : {}) });
   guardar(); return null;
@@ -668,7 +697,7 @@ export function guardarOficina(id, d) {
   if (lat !== null && Math.abs(lat) > 90) return 'Latitud no valida';
   if (lng !== null && Math.abs(lng) > 180) return 'Longitud no valida';
   let o = id ? oficina(id) : null;
-  if (!o) { o = { id: Math.max(0, ...oficinas().map((x) => x.id)) + 1, activa: true, principal: false, direcciones: [], habilitados: ['CI', 'LC'] }; st().oficinas.push(o); }
+  if (!o) { o = { id: (NUBE ? nuevoId() : Math.max(0, ...oficinas().map((x) => x.id)) + 1), activa: true, principal: false, direcciones: [], habilitados: ['CI', 'LC'] }; st().oficinas.push(o); }
   Object.assign(o, { nombre, dep: d.dep, pais: d.dep === 'EXT' ? limpio(d.pais) || 'Exterior' : 'Bolivia', lat, lng, ...(d.habilitados ? { habilitados: d.habilitados } : {}), ...(d.tipoOficina ? { tipoOficina: d.tipoOficina } : {}) });
   const dir = limpio(d.direccion);
   if (dir && dir !== direccionVigente(o)) {
@@ -686,6 +715,8 @@ export function guardarOperador(id, d) {
   if (ci && st().personas.some((p) => p.ci === ci && p.id !== id)) return 'Ya existe una persona con ese CI';
   let p = id ? persona(id) : null;
   if (!p) { p = { id: nid(), genero: '' }; st().personas.push(p); }
+  // el nombre anterior queda como alias para reconocerlo en reportes futuros
+  if (p.nombre && p.nombre !== nombre) p.alias = [...new Set([...(p.alias || []), p.nombre.toUpperCase()])];
   Object.assign(p, { nombre, ci });
   const act = asignacionOperador(p.id), o = oficina(d.oficinaId);
   if (!act || act.oficinaId !== o.id) {

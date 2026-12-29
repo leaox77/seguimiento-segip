@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth';
 import { st, actorActual, puede, totalReg } from '../operaciones/store';
 import Memorandos from '../operaciones/memorandos';
 import '../operaciones/ops.css';
+import OtrosTramites from '../operaciones/otros';
 export default function OperadorDetalle({ propio }) {
   const params = useParams(); const { rol } = useAuth();
   const pf = actorActual();
@@ -43,6 +44,7 @@ export default function OperadorDetalle({ propio }) {
         <thead><tr><th>Fecha</th><th>CI</th><th>LC</th><th>Total</th><th>%</th><th>Estado</th></tr></thead>
         <tbody>{[...s].reverse().map(x => <tr key={x.fecha}><td>{x.fecha}</td><td>{x.ci}</td><td>{x.lc}</td><td>{x.produccion}</td><td>{x.cumplimiento}%</td><td><span className={'tag ' + estado(x.cumplimiento)}>{estado(x.cumplimiento)}</span></td></tr>)}</tbody>
       </table></Pag></div>
+      <OtrosTramites personaId={id} por="fecha" />
     </div>
   );
 }
