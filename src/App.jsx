@@ -17,6 +17,7 @@ import OpsBrigadas from './pages/Brigadas';
 import OpsConfigOps from './operaciones/configuracion';
 import Operadores from './pages/Operadores';
 import OperadorDetalle from './pages/OperadorDetalle';
+import DatosReales from './pages/DatosReales';
 export default function App() {
   return (
     <AuthProvider><HashRouter><Routes>
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/config-ops" element={<OpsConfigOps />} />
         <Route path="/operadores" element={<Operadores />} />
         <Route path="/operadores/:id" element={<OperadorDetalle />} />
+        <Route path="/datos-reales" element={<DatosReales />} />
         <Route path="/eda" element={<Eda />} />
         <Route path="/historico" element={<Historico />} />
         <Route path="/cargar" element={<CargarExcel />} />

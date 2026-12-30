@@ -10,7 +10,7 @@ const MENU = [
   ['Oficinas', [['/oficinas', 'Oficinas', 'building', ['admin', 'jefe']], ['/red', 'Oficinas y mapa', 'pin', ['admin', 'jefe', 'operador']], ['/brigadas', 'Brigadas', 'arrow', ['admin', 'jefe', 'operador']]]],
   ['Personal', [['/operadores', 'Operadores', 'users', ['admin', 'jefe']], ['/personal', 'Personal y puestos', 'users', ['admin', 'jefe', 'operador']]]],
   ['Producción', [['/eda', 'Cajeros EDA', 'card', ['admin', 'jefe']], ['/historico', 'Histórico', 'clock', ['admin', 'jefe']]]],
-  ['Datos', [['/cargar', 'Cargar Excel', 'upload', ['admin', 'jefe']], ['/catalogo', 'Catálogo', 'book', ['admin']], ['/config-ops', 'Configuración', 'shield', ['admin']]]],
+  ['Datos', [['/datos-reales', 'Datos reales', 'database', ['admin']], ['/cargar', 'Cargar Excel', 'upload', ['admin', 'jefe']], ['/catalogo', 'Catálogo', 'book', ['admin']], ['/config-ops', 'Configuración', 'shield', ['admin']]]],
 ];
 export default function Layout() {
   const { rol, salir } = useAuth();
